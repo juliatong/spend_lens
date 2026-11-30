@@ -1,0 +1,15 @@
+"""All settings in one place: read from the environment (and .env), with safe defaults.
+
+Settings are functions, not constants, so they're read when used (tests can change them).
+"""
+
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()  # loads .env from the project folder; keep ANTHROPIC_API_KEY there, not in your shell profile
+
+
+def db_path() -> str:
+    """SQLite file for receipts. Default: spendlens.db in the folder the server starts from."""
+    return os.environ.get("SPENDLENS_DB", "spendlens.db")

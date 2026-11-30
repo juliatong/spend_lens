@@ -74,7 +74,7 @@ def content_hash(raw_text: str) -> str:
 
 
 def connect(path: str = "spendlens.db") -> sqlite3.Connection:
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(path, check_same_thread=False)  # FastAPI may use it from a worker thread
     conn.row_factory = sqlite3.Row
     conn.executescript(TABLE)
     return conn

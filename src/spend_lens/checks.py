@@ -202,8 +202,11 @@ DEFAULT_REQUIRED = ("merchant", "date", "currency", "total")
 Status = Literal["ok", "needs_review"]
 
 
-def run_checks(result: ExtractionResult, raw_text: str) -> list[CheckResult]:
-    return [check(result, raw_text) for check in ALL_CHECKS]
+def run_checks(result: ExtractionResult, raw_text: str, today: date | None = None) -> list[CheckResult]:
+    return [
+        check(result, raw_text, today=today) if check is date_not_future else check(result, raw_text)
+        for check in ALL_CHECKS
+    ]
 
 
 def decide_status(result: ExtractionResult, checks: list[CheckResult], source: Source) -> tuple[Status, list[str]]:
