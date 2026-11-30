@@ -86,9 +86,12 @@ Rules (enforced by code, not trusted from the model):
 | `my_share` | user | decimal string; null = the whole total is mine |
 | `share_source` | code | `user` \| `none`; spending reports use `my_share`, checks use `total` |
 | `status` | code | `ok` \| `needs_review` |
+| `review_reasons` | code | why it needs review, e.g. `missing currency (not_present)`; empty when ok |
 | `model` | code | e.g. `claude-sonnet-5-5` |
 | `prompt_version` | code | e.g. `ingest-v1` |
 | `attempts` | code | 1 or 2 |
+| `input_tokens`, `output_tokens` | code | cost tracking for week 4 |
+| `request_id` | code | Anthropic request id, for tracing a bad answer |
 | `ingested_at` | code | UTC timestamp |
 
 Money is stored as **decimal strings** and summed with Python `Decimal`. Never float.
