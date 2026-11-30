@@ -1,0 +1,120 @@
+"""Step 5 of /ingest: deterministic checks on the model's reply (docs/schema.md, section 3).
+
+Every check is a pure function with the same signature:
+
+    check(result: ExtractionResult, raw_text: str) -> CheckResult
+
+No AI, no I/O, so each one is unit-testable. A failed check flags; it never rejects.
+"""
+
+import re
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+
+from spend_lens.schema import Extracted, ExtractionResult
+
+MONEY_FIELDS = ("total", "subtotal", "tax", "service_charge", "tip", "discount", "adjustments")
+NUMBER = re.compile(r"-?\d[\d.,]*")
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    name: str
+    passed: bool
+    detail: str = ""
+
+
+def _result(name: str, problems: list[str]) -> CheckResult:
+    return CheckResult(name, passed=not problems, detail="; ".join(problems))
+
+
+def wrapped_fields(result: ExtractionResult) -> list[tuple[str, Extracted]]:
+    """Every {value, evidence, issue} field, by name."""
+    return [
+        (name, getattr(result, name))
+        for name in type(result).model_fields
+        if isinstance(getattr(result, name), Extracted)
+    ]
+
+
+def _squash(text: str) -> str:
+    """Collapse runs of whitespace: OCR spacing is noise, the characters are not."""
+    return " ".join(text.split())
+
+
+def parse_money(token: str) -> Decimal | None:
+    """Parse one printed amount.
+
+    '1,591,600' -> 1591600   '75.000' -> 75000   (one separator kind, groups of 3: thousands)
+    '12.50' -> 12.50         '45,00' -> 45.00    (last group not 3 digits: decimals)
+    '1.234,56' -> 1234.56    (mixed separators: the last one is the decimal point)
+    '40,000.' -> 40000       (stray trailing dot, seen in CORD)
+    Known blind spot: '1.500' is read as 1500, never 1.5.
+    """
+    t = token.strip().rstrip(".,")
+    negative = t.startswith("-")
+    t = t.lstrip("-")
+    if not t or not t[0].isdigit():
+        return None
+    separators = {c for c in t if c in ",."}
+    if separators:
+        last = max(t.rfind(","), t.rfind("."))
+        decimals = t[last + 1 :]
+        if len(separators) == 2 or len(decimals) != 3:
+            t = re.sub(r"[.,]", "", t[:last]) + "." + decimals
+        else:
+            t = re.sub(r"[.,]", "", t)
+    try:
+        amount = Decimal(t)
+    except InvalidOperation:
+        return None
+    return -amount if negative else amount
+
+
+# --- schema check ---------------------------------------------------------
+
+
+def wrapper_rules(result: ExtractionResult, raw_text: str) -> CheckResult:
+    """A value needs evidence; a null needs an issue."""
+    problems = []
+    for name, field in wrapped_fields(result):
+        if field.value is not None and field.evidence is None:
+            problems.append(f"{name}: value without evidence")
+        if field.value is None and field.issue is None:
+            problems.append(f"{name}: null without issue")
+    return _result("wrapper_rules", problems)
+
+
+# --- grounding checks -----------------------------------------------------
+
+
+def evidence_in_text(result: ExtractionResult, raw_text: str) -> CheckResult:
+    """Every quote must appear in the source. The one check a made-up quote can't pass."""
+    source = _squash(raw_text)
+    quotes = [(name, f.evidence) for name, f in wrapped_fields(result) if f.evidence]
+    quotes += [(f"line_items[{i}]", item.evidence) for i, item in enumerate(result.line_items)]
+    problems = [f"{name}: {quote!r} not in source" for name, quote in quotes if _squash(quote) not in source]
+    return _result("evidence_in_text", problems)
+
+
+def evidence_matches_value(result: ExtractionResult, raw_text: str) -> CheckResult:
+    """Each money value must be a number printed in its own evidence.
+
+    Compares absolute values ('DISC -2.00' supports discount '2.00'); wrong signs are
+    caught by the sum check instead.
+    """
+    pairs = [(name, getattr(result, name).value, getattr(result, name).evidence) for name in MONEY_FIELDS]
+    pairs += [(f"line_items[{i}]", item.line_total, item.evidence) for i, item in enumerate(result.line_items)]
+
+    problems = []
+    for name, value, evidence in pairs:
+        if value is None or evidence is None:
+            continue  # wrapper_rules reports these
+        expected = parse_money(value)
+        if expected is None:
+            problems.append(f"{name}: value {value!r} is not a number")
+            continue
+        printed = [parse_money(token) for token in NUMBER.findall(evidence)]
+        if not any(p is not None and abs(p) == abs(expected) for p in printed):
+            problems.append(f"{name}: {value!r} not printed in evidence {evidence!r}")
+    return _result("evidence_matches_value", problems)
