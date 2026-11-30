@@ -9,7 +9,9 @@ No AI, no I/O, so each one is unit-testable. A failed check flags; it never reje
 
 import re
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal, InvalidOperation
+from typing import Literal
 
 from spend_lens.schema import Extracted, ExtractionResult
 
@@ -22,6 +24,11 @@ class CheckResult:
     name: str
     passed: bool
     detail: str = ""
+    skipped: bool = False  # couldn't run (e.g. no line items); counts as passed, but isn't verified
+
+
+def _skip(name: str, reason: str) -> CheckResult:
+    return CheckResult(name, passed=True, detail=f"skipped: {reason}", skipped=True)
 
 
 def _result(name: str, problems: list[str]) -> CheckResult:
@@ -118,3 +125,96 @@ def evidence_matches_value(result: ExtractionResult, raw_text: str) -> CheckResu
         if not any(p is not None and abs(p) == abs(expected) for p in printed):
             problems.append(f"{name}: {value!r} not printed in evidence {evidence!r}")
     return _result("evidence_matches_value", problems)
+
+
+# --- consistency checks ---------------------------------------------------
+
+
+def _amount(field: Extracted) -> Decimal | None:
+    return parse_money(field.value) if field.value is not None else None
+
+
+def _tolerance(amounts: list[Decimal]) -> Decimal:
+    """Smallest unit printed on the receipt: 0.01 if any amount has cents, else 1."""
+    return Decimal("0.01") if any(a != a.to_integral_value() for a in amounts) else Decimal("1")
+
+
+def sum_matches_total(result: ExtractionResult, raw_text: str) -> CheckResult:
+    """sum(line_total) + tax + service + tip - discount + adjustments == total.
+
+    Also accepts tax-inclusive receipts ("GST included 0.90"), where tax is already
+    inside the item prices. The detail records which formula matched, so week 4 can
+    count how often the inclusive branch is used.
+    """
+    name = "sum_matches_total"
+    if not result.line_items:
+        return _skip(name, "no line items")
+    total = _amount(result.total)
+    if total is None:
+        return _skip(name, "no total")
+    lines = [parse_money(item.line_total) if item.line_total else None for item in result.line_items]
+    if any(line is None for line in lines):
+        return _skip(name, "a line item has no readable total")
+
+    def part(field_name: str) -> Decimal:
+        return _amount(getattr(result, field_name)) or Decimal(0)
+
+    items = sum(lines, Decimal(0))
+    without_tax = (items + part("service_charge") + part("tip")
+                   - abs(part("discount")) + part("adjustments"))
+    with_tax = without_tax + part("tax")
+    tolerance = _tolerance([*lines, total, with_tax])
+
+    if abs(with_tax - total) <= tolerance:
+        return CheckResult(name, passed=True)
+    if part("tax") and abs(without_tax - total) <= tolerance:
+        return CheckResult(name, passed=True, detail="matched as tax-inclusive")
+    diff = with_tax - total
+    return CheckResult(name, passed=False,
+                       detail=f"items {items} + extras = {with_tax}, but total is {total} (off by {diff})")
+
+
+def date_not_future(result: ExtractionResult, raw_text: str, today: date | None = None) -> CheckResult:
+    """The purchase date can't be after today. `today` is injectable so tests are repeatable."""
+    name = "date_not_future"
+    if result.date.value is None:
+        return _skip(name, "no date")
+    try:
+        purchased = date.fromisoformat(result.date.value)
+    except ValueError:
+        return CheckResult(name, passed=False, detail=f"date {result.date.value!r} is not YYYY-MM-DD")
+    today = today or date.today()
+    if purchased > today:
+        return CheckResult(name, passed=False, detail=f"date {purchased} is after today ({today})")
+    return CheckResult(name, passed=True)
+
+
+# --- running all checks and deciding status -------------------------------
+
+ALL_CHECKS = [wrapper_rules, evidence_in_text, evidence_matches_value, sum_matches_total, date_not_future]
+
+Source = Literal["cord", "sroie", "email", "sms", "manual"]
+REQUIRED: dict[str, tuple[str, ...]] = {
+    "sms": ("date", "currency", "total"),  # merchant is often a bank descriptor like GRAB*FOOD
+}
+DEFAULT_REQUIRED = ("merchant", "date", "currency", "total")
+
+Status = Literal["ok", "needs_review"]
+
+
+def run_checks(result: ExtractionResult, raw_text: str) -> list[CheckResult]:
+    return [check(result, raw_text) for check in ALL_CHECKS]
+
+
+def decide_status(result: ExtractionResult, checks: list[CheckResult], source: Source) -> tuple[Status, list[str]]:
+    """The verdict is made by code: the model's flags and the check results are only evidence."""
+    reasons = []
+    for field_name in REQUIRED.get(source, DEFAULT_REQUIRED):
+        field = getattr(result, field_name)
+        if field.value is None:
+            reasons.append(f"missing {field_name} ({field.issue})")
+    for field_name, field in wrapped_fields(result):
+        if field.issue == "ambiguous" and field.value is not None:
+            reasons.append(f"ambiguous {field_name}: {field.value!r} from {field.evidence!r}")
+    reasons += [f"failed {c.name}: {c.detail}" for c in checks if not c.passed]
+    return ("needs_review" if reasons else "ok"), reasons

@@ -112,3 +112,126 @@ def test_evidence_matches_value_known_gap_any_number_on_the_line():
     item = {"name": "Tahu Goreng", "quantity": "2", "line_total": "2",
             "evidence": "2 x Tahu Goreng 36,000"}
     assert evidence_matches_value(make(line_items=[item]), RAW).passed
+
+
+# --- sum_matches_total ----------------------------------------------------
+
+from datetime import date  # noqa: E402
+
+from spend_lens.checks import date_not_future, decide_status, run_checks, sum_matches_total  # noqa: E402
+
+
+def item(line_total, name="x"):
+    return {"name": name, "quantity": "1", "line_total": line_total, "evidence": f"1 {name} {line_total}"}
+
+
+# CORD receipt 1: 6 items -> 503,000 subtotal, + 25,150 service + 52,815 tax = 580,965
+RECEIPT_1 = dict(
+    line_items=[item(v) for v in ["58000", "165000", "195000", "22000", "28000", "35000"]],
+    service_charge=found("25150", "SERVICE 25,150"),
+    tax=found("52815", "TAX 52,815"),
+    total=found("580965", "TOTAL 580,965"),
+)
+
+
+def test_sum_passes_on_cord_receipt_1():
+    assert sum_matches_total(make(**RECEIPT_1), RAW).passed
+
+
+def test_sum_needs_the_rounding_line():
+    # CORD receipt 0 squeezed into one line item: 1,346,000 + 100,950 + 144,695 - 45 = 1,591,600
+    parts = dict(line_items=[item("1346000")], service_charge=found("100950", "100,950"),
+                 tax=found("144695", "144,695"), total=found("1591600", "1,591,600"))
+    assert sum_matches_total(make(**parts, adjustments=found("-45", "-45")), RAW).passed
+    missed = sum_matches_total(make(**parts), RAW)  # model missed the ROUNDING line
+    assert not missed.passed
+    assert "off by 45" in missed.detail
+
+
+def test_sum_catches_the_quantity_digit_gap_from_e4a():
+    receipt = dict(RECEIPT_1, line_items=[item("2"), *RECEIPT_1["line_items"][1:]])
+    assert not sum_matches_total(make(**receipt), RAW).passed
+
+
+def test_sum_allows_one_cent_rounding():
+    receipt = dict(line_items=[item("10.00"), item("2.50")], total=found("12.51", "12.51"))
+    assert sum_matches_total(make(**receipt), RAW).passed
+
+
+def test_sum_accepts_tax_inclusive_receipt():
+    # Singapore cafe: prices already include GST; "GST included 0.90" is printed below the total.
+    receipt = dict(line_items=[item("6.50", "Latte"), item("4.40", "Croissant")],
+                   tax=found("0.90", "GST included 0.90"), total=found("10.90", "TOTAL 10.90"))
+    check = sum_matches_total(make(**receipt), RAW)
+    assert check.passed
+    assert check.detail == "matched as tax-inclusive"
+
+
+def test_sum_still_fails_when_neither_formula_matches():
+    receipt = dict(line_items=[item("6.50"), item("4.40")],
+                   tax=found("0.90", "GST 0.90"), total=found("12.00", "TOTAL 12.00"))
+    assert not sum_matches_total(make(**receipt), RAW).passed
+
+
+def test_sum_skipped_for_sms_with_no_items():
+    check = sum_matches_total(make(total=found("45.00", "SGD 45.00")), RAW)
+    assert check.passed and check.skipped
+
+
+# --- date_not_future ------------------------------------------------------
+
+TODAY = date(2026, 12, 7)
+
+
+def test_date_in_past_passes():
+    assert date_not_future(make(date=found("2026-11-28", "28 Nov")), RAW, today=TODAY).passed
+
+
+def test_date_in_future_fails():
+    assert not date_not_future(make(date=found("2027-01-02", "02/01/27")), RAW, today=TODAY).passed
+
+
+def test_date_not_iso_fails():
+    assert not date_not_future(make(date=found("28 Nov 2026", "28 Nov")), RAW, today=TODAY).passed
+
+
+def test_date_missing_is_skipped():
+    assert date_not_future(make(), RAW, today=TODAY).skipped
+
+
+# --- decide_status --------------------------------------------------------
+
+GOOD = dict(RECEIPT_1, merchant=found("Cafe", "Cafe"), date=found("2026-11-28", "28 Nov"),
+            currency=found("IDR", "Rp"))
+GOOD_RAW = "Cafe 28 Nov Rp\n" + "\n".join(i["evidence"] for i in RECEIPT_1["line_items"]) + \
+           "\nSERVICE 25,150\nTAX 52,815\nTOTAL 580,965"
+
+
+def test_status_ok_when_everything_is_clean():
+    result = make(**GOOD)
+    status, reasons = decide_status(result, run_checks(result, GOOD_RAW), "cord")
+    assert (status, reasons) == ("ok", [])
+
+
+def test_status_review_when_currency_not_present():
+    # Your E2 decision: no currency printed -> no default, a human decides.
+    result = make(**(GOOD | {"currency": MISSING}))
+    status, reasons = decide_status(result, run_checks(result, GOOD_RAW), "cord")
+    assert status == "needs_review"
+    assert "missing currency (not_present)" in reasons
+
+
+def test_status_sms_does_not_require_merchant():
+    sms = dict(date=found("2026-11-28", "28 Nov"), currency=found("SGD", "SGD"),
+               total=found("45.00", "SGD 45.00"))
+    raw = "SGD 45.00 debited at GRAB*FOOD on 28 Nov"
+    result = make(**sms)
+    status, _ = decide_status(result, run_checks(result, raw), "sms")
+    assert status == "ok"
+
+
+def test_status_review_when_ambiguous_even_with_a_value():
+    result = make(**(GOOD | {"date": {"value": "2026-03-04", "evidence": "03/04/26", "issue": "ambiguous"}}))
+    status, reasons = decide_status(result, [], "cord")
+    assert status == "needs_review"
+    assert any(r.startswith("ambiguous date") for r in reasons)

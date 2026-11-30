@@ -102,7 +102,7 @@ Money is stored as **decimal strings** and summed with Python `Decimal`. Never f
 | `wrapper_rules` | schema | value without evidence, or null without issue |
 | `evidence_in_text` | grounding | an `evidence` string is not a substring of `raw_text` |
 | `evidence_matches_value` | grounding | `1,591,600` doesn't parse to `1591600` |
-| `sum_matches_total` | consistency | `sum(line_total) + tax + service + tip − discount + adjustments` ≠ `total`, beyond tolerance |
+| `sum_matches_total` | consistency | `sum(line_total) + tax + service + tip − discount + adjustments` ≠ `total`, beyond tolerance (also accepts tax-inclusive: same sum without `tax`; detail says `matched as tax-inclusive`) |
 | `date_not_future` | consistency | date is after `ingested_at` |
 
 Required fields depend on `source` (code decides, not the model):
@@ -112,7 +112,7 @@ Required fields depend on `source` (code decides, not the model):
 | `cord`, `sroie`, `email`, `manual` | `merchant`, `date`, `currency`, `total` |
 | `sms` | `date`, `currency`, `total` (merchant is often a bank descriptor like `GRAB*FOOD`) |
 
-Tolerance for `sum_matches_total` depends on the currency: `0.01` for 2-decimal currencies, `100` for IDR. Skipped when there are no line items.
+Tolerance for `sum_matches_total` = the smallest unit printed on the receipt (`0.01` if any amount has cents, else `1`). Rounding lines go in `adjustments`, so a large tolerance would only hide errors. Skipped (not passed) when there are no line items.
 
 ### Status rule
 
