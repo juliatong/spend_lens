@@ -189,9 +189,36 @@ def date_not_future(result: ExtractionResult, raw_text: str, today: date | None 
     return CheckResult(name, passed=True)
 
 
+# --- currency safety net ----------------------------------------------------
+
+# Printed symbol -> ISO 4217 code. A bare "$" or "¥" means several currencies, so it is
+# left out on purpose: to_iso returns None and currency_is_known sends the receipt to review.
+SYMBOLS = {"RM": "MYR", "RP": "IDR", "S$": "SGD", "US$": "USD", "€": "EUR", "£": "GBP"}
+ISO_CODES = {"MYR", "IDR", "SGD", "USD", "EUR", "GBP", "AUD", "HKD", "THB", "JPY", "CNY"}
+
+
+def to_iso(currency: str | None) -> str | None:
+    """'RM' -> 'MYR', 'myr' -> 'MYR'. None when unknown or ambiguous ('$')."""
+    if currency is None:
+        return None
+    key = currency.strip().upper()
+    return key if key in ISO_CODES else SYMBOLS.get(key)
+
+
+def currency_is_known(result: ExtractionResult, raw_text: str) -> CheckResult:
+    name = "currency_is_known"
+    value = result.currency.value
+    if value is None:
+        return _skip(name, "no currency")
+    if to_iso(value) is None:
+        return CheckResult(name, passed=False, detail=f"{value!r} is not a known currency code or symbol")
+    return CheckResult(name, passed=True)
+
+
 # --- running all checks and deciding status -------------------------------
 
-ALL_CHECKS = [wrapper_rules, evidence_in_text, evidence_matches_value, sum_matches_total, date_not_future]
+ALL_CHECKS = [wrapper_rules, evidence_in_text, evidence_matches_value, sum_matches_total, date_not_future,
+              currency_is_known]
 
 Source = Literal["cord", "sroie", "email", "sms", "manual"]
 REQUIRED: dict[str, tuple[str, ...]] = {

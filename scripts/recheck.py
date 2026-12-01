@@ -1,4 +1,4 @@
-"""Re-judge every saved receipt with the current checks and status rules. Free: no Claude call.
+"""Re-derive every saved receipt (checks, status, currency code) with the current rules. Free: no Claude call.
 
 Run after changing a check or a required-field rule:
     uv run python scripts/recheck.py
@@ -11,5 +11,6 @@ from spend_lens.store import connect
 if __name__ == "__main__":
     changes = recheck(connect(config.db_path()))
     for c in changes:
-        print(f"receipt {c.id}: {c.old_status} -> {c.new_status} {c.new_reasons}")
+        currency = f"  currency {c.old_currency} -> {c.new_currency}" if c.old_currency != c.new_currency else ""
+        print(f"receipt {c.id}: {c.old_status} -> {c.new_status} {c.new_reasons}{currency}")
     print(f"{len(changes)} receipt(s) changed")

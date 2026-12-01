@@ -10,7 +10,7 @@ import anthropic
 
 from spend_lens.schema import ExtractionResult
 
-PROMPT_VERSION = "ingest-v1"
+PROMPT_VERSION = "ingest-v2"  # v2: currency as ISO code
 DEFAULT_MODEL = "claude-opus-5-5"
 
 # Server-side refusal fallbacks: on a policy decline, the API re-runs the request on
@@ -30,7 +30,9 @@ Rules:
 - Never guess. A null with an honest issue is a correct answer; a guessed value is a wrong one.
 - Money: decimal string without thousand separators. line_total is the total for the line, not the unit price.
 - Rounding lines (e.g. "ROUNDING -45") go in adjustments.
-- currency: only from a printed symbol or code (Rp, S$, SGD, USD). Never infer it from the size of the numbers or the language.
+- currency: the ISO 4217 code of a printed symbol or code (RM -> MYR, Rp -> IDR, S$ -> SGD); evidence is the printed text.
+  A bare $ or ¥ could be several currencies: give your best reading with issue="ambiguous".
+  Never infer currency from the size of the numbers or the language.
 """
 
 

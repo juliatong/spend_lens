@@ -255,3 +255,28 @@ def test_status_review_when_ambiguous_even_with_a_value():
     status, reasons = decide_status(result, [], "cord")
     assert status == "needs_review"
     assert any(r.startswith("ambiguous date") for r in reasons)
+
+
+# --- currency safety net ----------------------------------------------------
+
+from spend_lens.checks import currency_is_known, to_iso  # noqa: E402
+
+
+@pytest.mark.parametrize("printed, iso", [
+    ("RM", "MYR"), ("Rp", "IDR"), ("S$", "SGD"), ("myr", "MYR"), ("SGD", "SGD"),
+    ("$", None),     # USD? SGD? AUD? ambiguous: a human decides
+    ("XYZ", None),   # not a currency we know
+    (None, None),
+])
+def test_to_iso(printed, iso):
+    assert to_iso(printed) == iso
+
+
+def test_currency_is_known_flags_a_bare_dollar():
+    result = make(**(GOOD | {"currency": found("$", "$")}))
+    check = currency_is_known(result, GOOD_RAW)
+    assert not check.passed and "'$'" in check.detail
+
+
+def test_currency_is_known_skips_when_no_currency():
+    assert currency_is_known(make(**RECEIPT_1), "").skipped

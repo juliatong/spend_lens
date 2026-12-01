@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import pytest
 
 from fakes import MISSING, SMS, SMS_EXTRACTION, FakeClient
-from spend_lens.extract import ExtractionFailed
+from spend_lens.extract import PROMPT_VERSION, ExtractionFailed
 from spend_lens.pipeline import ingest, recheck
 from spend_lens.store import connect, list_by_status
 
@@ -20,7 +20,7 @@ def test_clean_sms_is_saved_as_ok(conn):
     assert created and record.id is not None
     assert record.status == "ok" and record.review_reasons == []
     assert record.currency_final == "SGD" and record.currency_source == "extracted"
-    assert (record.model, record.prompt_version, record.attempts) == ("claude-opus-5-5", "ingest-v1", 1)
+    assert (record.model, record.prompt_version, record.attempts) == ("claude-opus-5-5", PROMPT_VERSION, 1)
 
 
 def test_same_text_again_skips_claude(conn):
@@ -74,3 +74,32 @@ def test_recheck_keeps_claudes_answer(conn):
     record = make_stale(conn, FakeClient())
     recheck(conn)
     assert list_by_status(conn, "ok")[0].extraction == record.extraction
+
+
+# --- currency: Claude's raw answer kept, code derives the ISO code ---------
+
+RM_SMS = SMS_EXTRACTION.model_copy(update={"currency": SMS_EXTRACTION.currency.model_copy(update={"value": "RM"})})
+
+
+def test_symbol_becomes_iso_code_but_raw_answer_is_kept(conn):
+    record, _ = ingest(SMS, "sms", conn=conn, client=FakeClient(parsed=RM_SMS), now=NOW)
+    assert record.currency_final == "MYR"
+    assert record.extraction.currency.value == "RM"  # so we can still measure the prompt
+
+
+def test_recheck_fixes_old_currency_for_free(conn):
+    client = FakeClient(parsed=RM_SMS)
+    ingest(SMS, "sms", conn=conn, client=client, now=NOW)
+    with conn:  # what v1 stored: the symbol as-is
+        conn.execute("UPDATE receipts SET currency_final = 'RM'")
+    changes = recheck(conn)
+    assert [(c.old_currency, c.new_currency) for c in changes] == [("RM", "MYR")]
+    assert len(client.calls) == 1
+
+
+def test_recheck_never_overrides_a_reviewer(conn):
+    ingest(SMS, "sms", conn=conn, client=FakeClient(parsed=RM_SMS), now=NOW)
+    with conn:
+        conn.execute("UPDATE receipts SET currency_final = 'SGD', currency_source = 'reviewer'")
+    recheck(conn)
+    assert list_by_status(conn, "ok")[0].currency_final == "SGD"

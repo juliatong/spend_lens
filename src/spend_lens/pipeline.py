@@ -1,27 +1,37 @@
 """The service layer: runs steps 2-6 of /ingest in order. The only file that knows the order.
 
-    ingest:  hash -> already saved? -> extract (Claude) -> judge -> save
-    recheck: saved receipts -> judge again (no Claude, $0) -> update if the verdict changed
+    ingest:  hash -> already saved? -> extract (Claude) -> derive -> save
+    recheck: saved receipts -> derive again (no Claude, $0) -> update if anything changed
+
+Claude's answer (extraction) is stored as-is. Everything code computes from it is
+"derived": checks, status, reasons and currency_final. Derived data can be recomputed
+for free whenever the rules change; Claude's answer can only change by paying again.
 """
 
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timezone
 from typing import Any
 
-from spend_lens.checks import CheckResult, Source, Status, decide_status, run_checks
+from spend_lens.checks import CheckResult, Source, Status, decide_status, run_checks, to_iso
 from spend_lens.extract import DEFAULT_MODEL, extract
 from spend_lens.schema import ExtractionResult
-from spend_lens.store import ReceiptRecord, all_records, content_hash, get_by_hash, save, update_verdict
+from spend_lens.store import ReceiptRecord, all_records, content_hash, get_by_hash, save, update_derived
 
 
-def judge(
-    result: ExtractionResult, raw_text: str, source: Source, ingested_on: date
-) -> tuple[list[CheckResult], Status, list[str]]:
-    """Steps 5-6: checks + status. Pure code, shared by ingest and recheck so they can't drift."""
+@dataclass(frozen=True)
+class Derived:
+    checks: list[CheckResult]
+    status: Status
+    reasons: list[str]
+    currency_final: str | None  # ISO code; Claude's raw value stays in extraction.currency
+
+
+def derive(result: ExtractionResult, raw_text: str, source: Source, ingested_on: date) -> Derived:
+    """Steps 5-6 plus normalising. Pure code, shared by ingest and recheck so they can't drift."""
     checks = run_checks(result, raw_text, today=ingested_on)
     status, reasons = decide_status(result, checks, source)
-    return checks, status, reasons
+    return Derived(checks, status, reasons, to_iso(result.currency.value))
 
 
 def ingest(
@@ -46,8 +56,7 @@ def ingest(
     extraction = extract(raw_text, client=client, model=model)
     result = extraction.result
 
-    checks, status, reasons = judge(result, raw_text, source, now.date())
-    currency = result.currency.value
+    derived = derive(result, raw_text, source, now.date())
 
     record = ReceiptRecord(
         content_hash=hash_,
@@ -55,11 +64,11 @@ def ingest(
         source_ref=source_ref,
         raw_text=raw_text,
         extraction=result,
-        checks=checks,
-        status=status,
-        review_reasons=reasons,
-        currency_final=currency,
-        currency_source="extracted" if currency else None,
+        checks=derived.checks,
+        status=derived.status,
+        review_reasons=derived.reasons,
+        currency_final=derived.currency_final,
+        currency_source="extracted" if derived.currency_final else None,
         model=extraction.model,
         prompt_version=extraction.prompt_version,
         attempts=1,  # retries come in E5c
@@ -77,20 +86,25 @@ class Change:
     old_status: Status
     new_status: Status
     new_reasons: list[str]
+    old_currency: str | None
+    new_currency: str | None
 
 
 def recheck(conn: sqlite3.Connection) -> list[Change]:
-    """Re-judge every saved receipt with the current rules. No client parameter: it can't call Claude.
+    """Re-derive every saved receipt with the current rules. No client parameter: it can't call Claude.
 
     Uses each receipt's own ingest date, so date_not_future means what it meant then.
+    A currency set by a reviewer is never overwritten.
     """
     changes = []
     for record in all_records(conn):
-        checks, status, reasons = judge(
-            record.extraction, record.raw_text, record.source, record.ingested_at.date()
-        )
-        if (status, reasons) != (record.status, record.review_reasons):
+        derived = derive(record.extraction, record.raw_text, record.source, record.ingested_at.date())
+        if record.currency_source == "reviewer":
+            derived = replace(derived, currency_final=record.currency_final)
+        old = (record.status, record.review_reasons, record.currency_final)
+        if (derived.status, derived.reasons, derived.currency_final) != old:
             assert record.id is not None
-            update_verdict(conn, record.id, checks, status, reasons)
-            changes.append(Change(record.id, record.status, status, reasons))
+            update_derived(conn, record.id, derived)
+            changes.append(Change(record.id, record.status, derived.status, derived.reasons,
+                                  record.currency_final, derived.currency_final))
     return changes

@@ -131,12 +131,17 @@ def all_records(conn: sqlite3.Connection) -> list[ReceiptRecord]:
     return [_from_row(r) for r in conn.execute("SELECT * FROM receipts ORDER BY id").fetchall()]
 
 
-def update_verdict(
-    conn: sqlite3.Connection, id_: int, checks: list[CheckResult], status: Status, reasons: list[str]
-) -> None:
-    """Replace only the code-made verdict. Claude's answer and reviewer fields are never touched."""
+def update_derived(conn: sqlite3.Connection, id_: int, derived) -> None:
+    """Replace only what code derived (a pipeline.Derived; not imported here to avoid a cycle).
+
+    Claude's answer is never touched, and a reviewer's currency keeps its 'reviewer' source.
+    """
     with conn:
         conn.execute(
-            "UPDATE receipts SET checks = ?, status = ?, review_reasons = ? WHERE id = ?",
-            (json.dumps([asdict(c) for c in checks]), status, json.dumps(reasons), id_),
+            "UPDATE receipts SET checks = ?, status = ?, review_reasons = ?, currency_final = ?,"
+            " currency_source = CASE WHEN currency_source = 'reviewer' THEN 'reviewer'"
+            "                        WHEN ? IS NOT NULL THEN 'extracted' END"
+            " WHERE id = ?",
+            (json.dumps([asdict(c) for c in derived.checks]), derived.status, json.dumps(derived.reasons),
+             derived.currency_final, derived.currency_final, id_),
         )

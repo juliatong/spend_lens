@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from spend_lens.extract import ExtractionFailed, build_user_message, extract
+from spend_lens.extract import PROMPT_VERSION, ExtractionFailed, build_user_message, extract
 from spend_lens.schema import ExtractionResult
 
 MISSING = {"value": None, "evidence": None, "issue": "not_present"}
@@ -33,7 +33,7 @@ class FakeClient:
 def test_returns_result_with_provenance():
     out = extract("TOTAL 10.90", client=FakeClient())
     assert out.result == PARSED
-    assert (out.model, out.prompt_version, out.request_id) == ("claude-opus-5-5", "ingest-v1", "req_test")
+    assert (out.model, out.prompt_version, out.request_id) == ("claude-opus-5-5", PROMPT_VERSION, "req_test")
     assert (out.input_tokens, out.output_tokens) == (1200, 300)
 
 

@@ -81,3 +81,8 @@ def test_null_label_and_null_answer_is_correct():
     ext = with_fields(currency=MISSING)
     label = LABEL | {"fields": LABEL["fields"] | {"currency": None}}
     assert next(s for s in score_receipt(label, record_for(ext)) if s.field == "currency").correct
+
+
+def test_currency_is_scored_on_the_final_iso_code():
+    rm = SMS_EXTRACTION.model_copy(update={"currency": SMS_EXTRACTION.currency.model_copy(update={"value": "S$"})})
+    assert cell(score_receipt(LABEL, record_for(rm)), "currency") == "A1"  # S$ -> SGD by the safety net

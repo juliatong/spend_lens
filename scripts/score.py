@@ -33,9 +33,12 @@ if __name__ == "__main__":
         notable = [f"{x.cell} {x.field} want={x.expected} got={x.got}" for x in scores if x.cell not in ("A1", "D") or not x.correct]
         print(f"{name:10} {s.correct:2}/{s.fields:<2} {'  '.join(notable)}")
 
+    raw_fixed = [f"{r.source}/{r.source_ref} {r.extraction.currency.value}->{r.currency_final}"
+                 for r in records.values() if r.extraction.currency.value not in (None, r.currency_final)]
     t = summarize(every)
     print(f"\nfields {t.fields}   cells {dict(sorted(t.cells.items()))}")
     print(f"accuracy {t.accuracy:.1%}  (target >= 95%)  {'PASS' if t.accuracy >= 0.95 else 'FAIL'}")
     print(f"silent errors {t.silent}  (target 0)  {'PASS' if t.silent == 0 else 'FAIL'}   "
           f"[{', '.join(c for c in sorted(SILENT))}]")
     print(f"false alarms (B) {t.cells['B']}")
+    print(f"safety net fixed Claude's currency {len(raw_fixed)}x  {raw_fixed}  (prompt works when 0)")
