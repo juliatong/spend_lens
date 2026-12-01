@@ -313,3 +313,23 @@ from spend_lens.checks import to_plain  # noqa: E402
 ])
 def test_to_plain(raw, plain):
     assert to_plain(raw) == plain
+
+
+from spend_lens.checks import refund_is_negative  # noqa: E402
+
+REFUND_SMS = "Harbour Bank: Refund of SGD 9.50 from FERN&FOLD credited to card x1234 on 11 Oct 2026."
+
+
+@pytest.mark.parametrize("raw, total, ok", [
+    (REFUND_SMS, "9.50", False),                       # seen live: sms/3, prompt v2 -> silent A2
+    (REFUND_SMS, "-9.50", True),
+    ("Payment REVERSED: SGD 4.00 at KOPI", "4.00", False),
+    ("SGD 6.80 spent. Paid by credit card", "6.80", True),  # "credit" alone is not a refund
+    ("Total S$ 12.00", "12.00", True),
+])
+def test_refund_is_negative(raw, total, ok):
+    assert refund_is_negative(make(total=found(total, "9.50")), raw).passed is ok
+
+
+def test_refund_is_negative_skips_without_total():
+    assert refund_is_negative(make(), REFUND_SMS).skipped

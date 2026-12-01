@@ -237,6 +237,29 @@ def currency_is_known(result: ExtractionResult, raw_text: str) -> CheckResult:
     return CheckResult(name, passed=True)
 
 
+# --- refund safety net ------------------------------------------------------
+
+# Not "credit": "paid by credit card" is on ordinary receipts and would flag them all.
+REFUND_WORDS = re.compile(r"\b(refund(ed)?|revers(al|ed))\b", re.IGNORECASE)
+
+
+def refund_is_negative(result: ExtractionResult, raw_text: str) -> CheckResult:
+    """A refund lowers spending, so its total must be negative.
+
+    A flag, not a fix: code doesn't flip a sign on a guess. Searches the whole text, not just
+    the evidence, so a footer like "no refunds after 30 days" can false-alarm; that costs a
+    review, while a missed refund is a silent error.
+    """
+    name = "refund_is_negative"
+    total = _amount(result.total)
+    if total is None:
+        return _skip(name, "no total")
+    word = REFUND_WORDS.search(raw_text)
+    if word and total > 0:
+        return CheckResult(name, passed=False, detail=f"text says {word.group()!r} but total {total} is positive")
+    return CheckResult(name, passed=True)
+
+
 # --- money safety net -------------------------------------------------------
 
 
@@ -257,7 +280,7 @@ def plain_amounts(result: ExtractionResult) -> dict[str, str | None]:
 # --- running all checks and deciding status -------------------------------
 
 ALL_CHECKS = [wrapper_rules, evidence_in_text, evidence_matches_value, sum_matches_total, date_is_iso,
-              date_not_future, currency_is_known]
+              date_not_future, currency_is_known, refund_is_negative]
 
 Source = Literal["cord", "sroie", "email", "sms", "manual"]
 REQUIRED: dict[str, tuple[str, ...]] = {
