@@ -10,6 +10,7 @@
   "text": [
     "Harbour Bank: Card x1234 charged SGD 43.90 at KOPILANE*SG on 15 Oct 2026. Avail bal SGD 1,207.66. Not you? Call the number on your card."
   ],
+  "received_at": "2026-10-15T13:06:00+08:00",
   "fields": {
     "merchant": "KOPILANE*SG",
     "date": "2026-10-15",

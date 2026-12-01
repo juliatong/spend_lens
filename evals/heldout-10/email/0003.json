@@ -1,0 +1,48 @@
+{
+  "source": "email",
+  "source_ref": "3",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 10; fictional merchant and bank",
+    "TRAP: promo code discount printed as -RM; discount is positive",
+    "REVIEW: held-out set, measure only; decisions as the tuned set; reviewed by Claude at the user's request"
+  ],
+  "text": [
+    "From: Lantern Books <orders@lanternbooks.example>",
+    "Subject: Your Lantern Books order",
+    "Date: 16 Oct 2026",
+    "",
+    "1 x A Short History of Tin     RM 55.50",
+    "1 x The Salt Road (paperback)  RM 42.90",
+    "",
+    "Subtotal                       RM 98.40",
+    "Promo READMORE (10% off)       -RM 9.84",
+    "Total                          RM 88.56"
+  ],
+  "received_at": "2026-10-16T10:02:00+08:00",
+  "fields": {
+    "merchant": "Lantern Books",
+    "date": "2026-10-16",
+    "currency": "MYR",
+    "total": "88.56",
+    "subtotal": "98.40",
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": "9.84",
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "A Short History of Tin",
+      "quantity": "1",
+      "line_total": "55.50"
+    },
+    {
+      "name": "The Salt Road (paperback)",
+      "quantity": "1",
+      "line_total": "42.90"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

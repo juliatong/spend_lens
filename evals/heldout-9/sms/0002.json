@@ -12,6 +12,7 @@
   "text": [
     "Harbour Bank: Card x1234 charged USD 12.00 (SGD 16.02) at BRIGHTWIRE.EXAMPLE on 16 Nov 2026. Foreign transaction fees may apply."
   ],
+  "received_at": "2026-11-16T13:06:00+08:00",
   "fields": {
     "merchant": "BRIGHTWIRE.EXAMPLE",
     "date": "2026-11-16",

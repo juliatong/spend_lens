@@ -11,6 +11,7 @@
   "text": [
     "Harbour Bank: SGD 9.58 spent on card x1234 at SAMBAL HOUSE on 05/11 13:05."
   ],
+  "received_at": "2026-11-05T13:06:00+08:00",
   "fields": {
     "merchant": "SAMBAL HOUSE",
     "date": "2026-11-05",

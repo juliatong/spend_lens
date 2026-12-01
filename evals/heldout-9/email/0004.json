@@ -23,6 +23,7 @@
     "Gift card                      -S$ 20.00",
     "Charged to Mastercard x5678    S$ 13.60"
   ],
+  "received_at": "2026-10-11T10:02:00+08:00",
   "fields": {
     "merchant": "Pantry Hill",
     "date": "2026-10-11",

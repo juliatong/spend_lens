@@ -11,6 +11,7 @@ Receipts already in the database are skipped by ingest() (same hash): re-running
 import json
 import sys
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 from spend_lens import config
@@ -37,23 +38,24 @@ def show_fields(result: ExtractionResult) -> None:
         print(f"    {item.quantity!s:>4} x {item.name:30} {item.line_total!s:>10}   ev={item.evidence!r}")
 
 
-Loaded = list[tuple[str, str, object]]  # (source_ref, text sent to Claude, the dataset's own total)
+Loaded = list[tuple[str, str, object, datetime | None]]  # (source_ref, text for Claude, dataset total, received)
 
 
 def _cord(args: list[int]) -> Loaded:
-    return [(str(r.image_id), r.text, r.gt_parse.get("total", {}).get("total_price"))
+    return [(str(r.image_id), r.text, r.gt_parse.get("total", {}).get("total_price"), None)
             for r in load_cord(args[0] if args else 1)]
 
 
 def _sroie(args: list[int]) -> Loaded:
-    return [(str(r.index), r.text, r.tagged.get("total")) for r in load_sroie(args)]
+    return [(str(r.index), r.text, r.tagged.get("total"), None) for r in load_sroie(args)]
 
 
 def _from_labels(source: str) -> Callable[[list[int]], Loaded]:
     """Synthetic sources keep their text inside the label file. Only the text goes to Claude."""
     def load(args: list[int]) -> Loaded:
         docs = [json.loads(p.read_text()) for p in sorted((LABELS / source).glob("*.json"))]
-        return [(d["source_ref"], "\n".join(d["text"]), d["fields"]["total"])
+        return [(d["source_ref"], "\n".join(d["text"]), d["fields"]["total"],
+                 datetime.fromisoformat(d["received_at"]) if d.get("received_at") else None)
                 for d in docs if not args or int(d["source_ref"]) in args]
     return load
 
@@ -76,12 +78,12 @@ def load(dataset: str, args: list[int]) -> Loaded:
 def main(dataset: str, args: list[int]) -> None:
     conn = connect(config.db_path())
     total_cost = 0.0
-    for ref, text, key_total in load(dataset, args):
+    for ref, text, key_total, received_at in load(dataset, args):
         print(f"\n===== {dataset} {ref} =====")
         print(text)
-        print(f"----- {dataset} answer key total:", key_total)
+        print(f"----- {dataset} answer key total:", key_total, " received:", received_at)
 
-        record, created = ingest(text, dataset, conn=conn, source_ref=ref)
+        record, created = ingest(text, dataset, conn=conn, source_ref=ref, received_at=received_at)
         if not created:
             print("----- already saved (id", record.id, "), Claude skipped, $0")
             continue

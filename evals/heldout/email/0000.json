@@ -25,6 +25,7 @@
     "",
     "Paid with Visa ending 1234"
   ],
+  "received_at": "2026-10-15T10:02:00+08:00",
   "fields": {
     "merchant": "Kopi Lane",
     "date": "2026-10-15",

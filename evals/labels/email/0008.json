@@ -25,6 +25,7 @@
     "Rider tip                      S$ 2.00",
     "Total charged                  S$ 36.50"
   ],
+  "received_at": "2026-11-09T10:02:00+08:00",
   "fields": {
     "merchant": "MakanGo",
     "date": "2026-11-09",

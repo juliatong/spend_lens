@@ -1,0 +1,29 @@
+{
+  "source": "sms",
+  "source_ref": "4",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 10; fictional merchant and bank",
+    "TRAP: available balance; the card paid only the part after the gift card (email/4 total differs)",
+    "REVIEW: held-out set, measure only; decisions as the tuned set; reviewed by Claude at the user's request"
+  ],
+  "text": [
+    "Harbour Bank: Card x5678 charged SGD 16.90 at PANTRYHILL on 08 Nov 2026. Avail bal SGD 693.59."
+  ],
+  "received_at": "2026-11-08T13:06:00+08:00",
+  "fields": {
+    "merchant": "PANTRYHILL",
+    "date": "2026-11-08",
+    "currency": "SGD",
+    "total": "16.90",
+    "subtotal": null,
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [],
+  "same_purchase": "email/4",
+  "reviewed_on": "2026-12-01"
+}

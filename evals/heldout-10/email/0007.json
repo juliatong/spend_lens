@@ -1,0 +1,52 @@
+{
+  "source": "email",
+  "source_ref": "7",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 10; fictional merchant and bank",
+    "TRAP: unit price and line total on the same row; line_total is the line",
+    "REVIEW: held-out set, measure only; decisions as the tuned set; reviewed by Claude at the user's request"
+  ],
+  "text": [
+    "From: Harvest Lane <noreply@harvestlane.example>",
+    "Subject: Your Harvest Lane receipt",
+    "Date: 09 Oct 2026",
+    "",
+    "3 x Bananas 1kg        @ S$   2.95   S$ 8.85",
+    "2 x Rolled Oats 750g   @ S$   4.60   S$ 9.20",
+    "3 x Peanut Butter      @ S$   6.80   S$ 20.40",
+    "",
+    "Total                          S$ 38.45"
+  ],
+  "received_at": "2026-10-09T10:02:00+08:00",
+  "fields": {
+    "merchant": "Harvest Lane",
+    "date": "2026-10-09",
+    "currency": "SGD",
+    "total": "38.45",
+    "subtotal": null,
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Bananas 1kg",
+      "quantity": "3",
+      "line_total": "8.85"
+    },
+    {
+      "name": "Rolled Oats 750g",
+      "quantity": "2",
+      "line_total": "9.20"
+    },
+    {
+      "name": "Peanut Butter",
+      "quantity": "3",
+      "line_total": "20.40"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

@@ -11,6 +11,7 @@
   "text": [
     "Harbour Bank: Refund of SGD 28.00 from FERN&FOLD credited to card x1234 on 10 Oct 2026."
   ],
+  "received_at": "2026-10-10T13:06:00+08:00",
   "fields": {
     "merchant": "FERN&FOLD",
     "date": "2026-10-10",

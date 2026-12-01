@@ -11,10 +11,11 @@ so this half of the test set is no easier than real mail.
 import random
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
 SEED = 7
+SGT = timezone(timedelta(hours=8))  # Singapore/Malaysia/Bali local time
 LAST_DAY = date(2026, 11, 30)  # every date is before the first ingest, so date_not_future holds
 MONEY_KEYS = ("total", "subtotal", "tax", "service_charge", "tip", "discount", "adjustments")
 
@@ -29,6 +30,7 @@ class Synthetic:
     line_items: list[dict] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     same_purchase: str | None = None  # e.g. "email/0": this SMS is the card charge for that order (week 3)
+    received: datetime | None = None  # when it arrived: part of the question, not the answer
 
     @property
     def text(self) -> str:
@@ -60,6 +62,11 @@ def _plain(amount: Decimal) -> str:
 
 def _long(d: date) -> str:
     return d.strftime("%d %b %Y")  # 14 Nov 2026
+
+
+def _arrived(d: date, hour: int = 10, minute: int = 2) -> datetime:
+    """Derived from a date already chosen: no extra dice roll, so every seed keeps its old values."""
+    return datetime.combine(d, time(hour, minute), SGT)
 
 
 def _day(rng: random.Random) -> date:
@@ -112,7 +119,7 @@ def kopi_lane(rng: random.Random) -> Synthetic:
     return Synthetic("email", lines,
                      _answer(merchant="Kopi Lane", date=d.isoformat(), currency="SGD", total=_plain(total),
                              subtotal=_plain(subtotal), service_charge=_plain(shipping)),
-                     _labels(items), ["TRAP: shipping line", SHIPPING_NOTE])
+                     _labels(items), ["TRAP: shipping line", SHIPPING_NOTE], received=_arrived(d))
 
 
 def fern_and_fold(rng: random.Random) -> Synthetic:
@@ -126,7 +133,7 @@ def fern_and_fold(rng: random.Random) -> Synthetic:
     return Synthetic("email", lines,
                      _answer(merchant="Fern & Fold", date=d.isoformat(), currency="SGD", total=_plain(total),
                              tax=_plain(gst)),
-                     _labels(items), ["TRAP: tax-inclusive; GST is already inside the item prices"])
+                     _labels(items), ["TRAP: tax-inclusive; GST is already inside the item prices"], received=_arrived(d))
 
 
 def brightwire(rng: random.Random) -> Synthetic:
@@ -141,7 +148,7 @@ def brightwire(rng: random.Random) -> Synthetic:
                              tax="0.00"),
                      [{"name": "Brightwire Pro monthly plan", "quantity": "1", "line_total": _plain(price)}],
                      ["TRAP: billing period ends after the invoice date; date = invoice date",
-                      "DECIDED (earlier): printed zero tax is '0.00'"])
+                      "DECIDED (earlier): printed zero tax is '0.00'"], received=_arrived(d))
 
 
 def lantern_books(rng: random.Random) -> Synthetic:
@@ -157,7 +164,7 @@ def lantern_books(rng: random.Random) -> Synthetic:
     return Synthetic("email", lines,
                      _answer(merchant="Lantern Books", date=d.isoformat(), currency="MYR", total=_plain(total),
                              subtotal=_plain(subtotal), discount=_plain(discount)),
-                     _labels(items), ["TRAP: promo code discount printed as -RM; discount is positive"])
+                     _labels(items), ["TRAP: promo code discount printed as -RM; discount is positive"], received=_arrived(d))
 
 
 def pantry_hill(rng: random.Random) -> Synthetic:
@@ -172,7 +179,7 @@ def pantry_hill(rng: random.Random) -> Synthetic:
                      _answer(merchant="Pantry Hill", date=d.isoformat(), currency="SGD", total=_plain(total)),
                      _labels(items),
                      ["TRAP: gift card pays part of the order",
-                      "DECIDED: gift card is a payment, not a discount (as cord/0005), so total = order total"])
+                      "DECIDED: gift card is a payment, not a discount (as cord/0005), so total = order total"], received=_arrived(d))
 
 
 def tidewater(rng: random.Random) -> Synthetic:
@@ -188,7 +195,8 @@ def tidewater(rng: random.Random) -> Synthetic:
     return Synthetic("email", lines,
                      _answer(merchant="Tidewater Outdoor", date=bought.isoformat(), currency="SGD",
                              total=_plain(total)),
-                     _labels(items), ["TRAP: forwarded; the top Date is the forward, not the purchase"])
+                     _labels(items), ["TRAP: forwarded; the top Date is the forward, not the purchase",
+                      "TRAP: received date is the forward date; it must not become the purchase date"], received=_arrived(forwarded))
 
 
 def northbeam(rng: random.Random) -> Synthetic:
@@ -202,7 +210,7 @@ def northbeam(rng: random.Random) -> Synthetic:
                      _answer(merchant="Northbeam Audio", date=d.isoformat(), currency=None, total=_plain(total)),
                      _labels(items),
                      ["TRAP: bare $ (USD? SGD? AUD?); nothing in the text says which",
-                      "DECIDED (earlier): unknown currency is null + review; a best reading must be flagged ambiguous"])
+                      "DECIDED (earlier): unknown currency is null + review; a best reading must be flagged ambiguous"], received=_arrived(d))
 
 
 def harvest_lane(rng: random.Random) -> Synthetic:
@@ -215,7 +223,7 @@ def harvest_lane(rng: random.Random) -> Synthetic:
              *rows, "", _row("Total", "S$", total)]
     return Synthetic("email", lines,
                      _answer(merchant="Harvest Lane", date=d.isoformat(), currency="SGD", total=_plain(total)),
-                     _labels(items), ["TRAP: unit price and line total on the same row; line_total is the line"])
+                     _labels(items), ["TRAP: unit price and line total on the same row; line_total is the line"], received=_arrived(d))
 
 
 def makango(rng: random.Random) -> Synthetic:
@@ -234,7 +242,7 @@ def makango(rng: random.Random) -> Synthetic:
                      _labels(items),
                      ["TRAP: platform and restaurant both named; delivery fee and tip",
                       "DECIDED: merchant = the platform that charged the card (MakanGo)",
-                      SHIPPING_NOTE])
+                      SHIPPING_NOTE], received=_arrived(d))
 
 
 def kayu_manis(rng: random.Random) -> Synthetic:
@@ -254,7 +262,7 @@ def kayu_manis(rng: random.Random) -> Synthetic:
                      _answer(merchant="Kayu Manis Guesthouse", date=checkout.isoformat(), currency="IDR",
                              total=_plain(total), tax=_plain(tax), service_charge=_plain(service)),
                      [{"name": "Deluxe Room", "quantity": str(nights), "line_total": _plain(room)}],
-                     ["TRAP: thousands dots (Rp 1.343.100); three dates, invoice date is the purchase date"])
+                     ["TRAP: thousands dots (Rp 1.343.100); three dates, invoice date is the purchase date"], received=_arrived(checkout))
 
 
 EMAILS: list[Callable[[random.Random], Synthetic]] = [
@@ -270,7 +278,7 @@ def _sms(text: str, merchant: str, d: date, currency: str, total: str, notes: li
          same_purchase: str | None = None) -> Synthetic:
     return Synthetic("sms", [text],
                      _answer(merchant=merchant, date=d.isoformat(), currency=currency, total=total),
-                     notes=notes, same_purchase=same_purchase)
+                     notes=notes, same_purchase=same_purchase, received=_arrived(d, 13, 6))
 
 
 def _balance(rng: random.Random) -> str:

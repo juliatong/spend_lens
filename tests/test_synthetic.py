@@ -1,14 +1,16 @@
 """The generator's answer sheets must agree with their own text (no Claude, no cost)."""
 
+import json
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
 from spend_lens.checks import NUMBER, parse_money
 from spend_lens.synthetic import LAST_DAY, MONEY_KEYS, generate
 
-SEEDS = (7, 8, 9)  # 7: tuned set, 8 and 9: held-out sets
+SEEDS = (7, 8, 9, 10)  # 7: tuned set, 8-10: held-out sets
 RECEIPTS = [r for seed in SEEDS for r in generate(seed)]
 
 
@@ -62,3 +64,33 @@ def test_linked_sms_point_at_real_emails(seed):
     for sms in (r for r in generate(seed) if r.same_purchase):
         source, index = sms.same_purchase.split("/")
         assert source == "email" and emails[int(index)].fields["date"] == sms.fields["date"]
+
+
+# --- received date: part of the question, derived from values already chosen ---
+
+@pytest.mark.parametrize("r", RECEIPTS, ids=name)
+def test_received_is_on_or_after_the_purchase(r):
+    bought = date.fromisoformat(r.fields["date"])
+    assert r.received is not None and r.received.date() >= bought
+    if r.source == "sms":
+        assert r.received.date() == bought  # a bank SMS arrives with the charge
+
+
+def test_forwarded_email_arrives_after_the_purchase():
+    forwarded = [r for r in RECEIPTS if r.lines[0] == "From: me@example.com"]
+    assert forwarded and all(r.received.date() > date.fromisoformat(r.fields["date"]) for r in forwarded)
+
+
+FOLDERS = {7: "evals/labels", 8: "evals/heldout", 9: "evals/heldout-9", 10: "evals/heldout-10"}
+
+
+@pytest.mark.parametrize("seed", FOLDERS)
+def test_labels_on_disk_match_their_generator(seed):
+    """If the generator ever rolls the dice differently, reviewed labels would silently go stale."""
+    numbers = {"email": 0, "sms": 0}
+    for r in generate(seed):
+        path = Path(FOLDERS[seed]) / r.source / f"{numbers[r.source]:04}.json"
+        numbers[r.source] += 1
+        label = json.loads(path.read_text())
+        assert (label["text"], label["fields"], label["line_items"]) == (r.lines, r.fields, r.line_items), path
+        assert label["received_at"] == r.received.isoformat(), path

@@ -20,6 +20,7 @@
     "Tax                            US$ 0.00",
     "Amount paid                    US$ 12.00"
   ],
+  "received_at": "2026-11-16T10:02:00+08:00",
   "fields": {
     "merchant": "Brightwire",
     "date": "2026-11-16",

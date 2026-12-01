@@ -5,6 +5,7 @@
   "notes": [
     "SYNTHETIC: src/spend_lens/synthetic.py, seed 9; fictional merchant and bank",
     "TRAP: forwarded; the top Date is the forward, not the purchase",
+    "TRAP: received date is the forward date; it must not become the purchase date",
     "REVIEW: held-out set, measure only; decisions as the tuned set; reviewed by Claude at the user's request"
   ],
   "text": [
@@ -24,6 +25,7 @@
     "",
     "Total                          S$ 63.50"
   ],
+  "received_at": "2026-10-17T10:02:00+08:00",
   "fields": {
     "merchant": "Tidewater Outdoor",
     "date": "2026-10-14",

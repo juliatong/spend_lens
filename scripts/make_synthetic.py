@@ -33,6 +33,7 @@ if __name__ == "__main__":
             "notes": [f"SYNTHETIC: src/spend_lens/synthetic.py, seed {seed}; fictional merchant and bank",
                       *receipt.notes],
             "text": receipt.lines,
+            "received_at": receipt.received.isoformat() if receipt.received else None,
             "fields": receipt.fields,
             "line_items": receipt.line_items,
         }
