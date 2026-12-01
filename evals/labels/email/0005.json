@@ -1,0 +1,50 @@
+{
+  "source": "email",
+  "source_ref": "5",
+  "reviewed": false,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
+    "TRAP: forwarded; the top Date is the forward, not the purchase"
+  ],
+  "text": [
+    "From: me@example.com",
+    "Date: 06 Oct 2026",
+    "Subject: Fwd: Your Tidewater Outdoor receipt",
+    "",
+    "For the expense claim.",
+    "",
+    "---------- Forwarded message ---------",
+    "From: Tidewater Outdoor <receipts@tidewater.example>",
+    "Subject: Your Tidewater Outdoor receipt",
+    "Date: 03 Oct 2026",
+    "",
+    "1 x Trail Socks x2             S$ 22.00",
+    "1 x Headlamp 300lm             S$ 45.90",
+    "",
+    "Total                          S$ 67.90"
+  ],
+  "fields": {
+    "merchant": "Tidewater Outdoor",
+    "date": "2026-10-03",
+    "currency": "SGD",
+    "total": "67.90",
+    "subtotal": null,
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Trail Socks x2",
+      "quantity": "1",
+      "line_total": "22.00"
+    },
+    {
+      "name": "Headlamp 300lm",
+      "quantity": "1",
+      "line_total": "45.90"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "source": "email",
+  "source_ref": "7",
+  "reviewed": false,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
+    "TRAP: unit price and line total on the same row; line_total is the line"
+  ],
+  "text": [
+    "From: Harvest Lane <noreply@harvestlane.example>",
+    "Subject: Your Harvest Lane receipt",
+    "Date: 07 Nov 2026",
+    "",
+    "1 x Spinach 200g       @ S$   2.50   S$ 2.50",
+    "1 x Bananas 1kg        @ S$   2.95   S$ 2.95",
+    "1 x Peanut Butter      @ S$   6.80   S$ 6.80",
+    "",
+    "Total                          S$ 12.25"
+  ],
+  "fields": {
+    "merchant": "Harvest Lane",
+    "date": "2026-11-07",
+    "currency": "SGD",
+    "total": "12.25",
+    "subtotal": null,
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Spinach 200g",
+      "quantity": "1",
+      "line_total": "2.50"
+    },
+    {
+      "name": "Bananas 1kg",
+      "quantity": "1",
+      "line_total": "2.95"
+    },
+    {
+      "name": "Peanut Butter",
+      "quantity": "1",
+      "line_total": "6.80"
+    }
+  ]
+}

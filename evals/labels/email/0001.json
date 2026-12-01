@@ -1,0 +1,50 @@
+{
+  "source": "email",
+  "source_ref": "1",
+  "reviewed": false,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
+    "TRAP: tax-inclusive; GST is already inside the item prices"
+  ],
+  "text": [
+    "From: Fern & Fold <hello@fernandfold.example>",
+    "Subject: Your Fern & Fold receipt",
+    "Date: 07 Oct 2026",
+    "",
+    "1 x Washi Tape Set             S$ 9.50",
+    "1 x A5 Dot Grid Notebook       S$ 16.90",
+    "1 x Fountain Ink 50ml          S$ 12.40",
+    "",
+    "Total (incl. GST)              S$ 38.80",
+    "GST 9% included                S$ 3.20"
+  ],
+  "fields": {
+    "merchant": "Fern & Fold",
+    "date": "2026-10-07",
+    "currency": "SGD",
+    "total": "38.80",
+    "subtotal": null,
+    "tax": "3.20",
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Washi Tape Set",
+      "quantity": "1",
+      "line_total": "9.50"
+    },
+    {
+      "name": "A5 Dot Grid Notebook",
+      "quantity": "1",
+      "line_total": "16.90"
+    },
+    {
+      "name": "Fountain Ink 50ml",
+      "quantity": "1",
+      "line_total": "12.40"
+    }
+  ]
+}

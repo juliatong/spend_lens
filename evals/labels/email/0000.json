@@ -1,0 +1,50 @@
+{
+  "source": "email",
+  "source_ref": "0",
+  "reviewed": false,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
+    "TRAP: shipping line",
+    "CHECK: schema has no shipping/delivery field; placed in service_charge (other option: adjustments)"
+  ],
+  "text": [
+    "From: Kopi Lane <orders@kopilane.example>",
+    "Subject: Order #KL-9779 confirmed",
+    "Date: 21 Oct 2026",
+    "",
+    "Thanks for your order! Here's your receipt.",
+    "",
+    "1 x House Blend 500g           S$ 24.00",
+    "1 x Drip Bags x10              S$ 12.80",
+    "",
+    "Subtotal                       S$ 36.80",
+    "Shipping                       S$ 4.00",
+    "Total                          S$ 40.80",
+    "",
+    "Paid with Visa ending 1234"
+  ],
+  "fields": {
+    "merchant": "Kopi Lane",
+    "date": "2026-10-21",
+    "currency": "SGD",
+    "total": "40.80",
+    "subtotal": "36.80",
+    "tax": null,
+    "service_charge": "4.00",
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "House Blend 500g",
+      "quantity": "1",
+      "line_total": "24.00"
+    },
+    {
+      "name": "Drip Bags x10",
+      "quantity": "1",
+      "line_total": "12.80"
+    }
+  ]
+}
