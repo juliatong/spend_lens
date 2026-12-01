@@ -10,7 +10,7 @@ import pytest
 from spend_lens.checks import NUMBER, parse_money
 from spend_lens.synthetic import LAST_DAY, MONEY_KEYS, generate
 
-SEEDS = (7, 8, 9, 10)  # 7: tuned set, 8-10: held-out sets
+SEEDS = (7, 8, 9, 10, 11)  # 7: tuned set, 8-11: held-out sets
 RECEIPTS = [r for seed in SEEDS for r in generate(seed)]
 
 
@@ -81,7 +81,7 @@ def test_forwarded_email_arrives_after_the_purchase():
     assert forwarded and all(r.received.date() > date.fromisoformat(r.fields["date"]) for r in forwarded)
 
 
-FOLDERS = {7: "evals/labels", 8: "evals/heldout", 9: "evals/heldout-9", 10: "evals/heldout-10"}
+FOLDERS = {7: "evals/labels", 8: "evals/heldout", 9: "evals/heldout-9", 10: "evals/heldout-10", 11: "evals/heldout-11"}
 
 
 @pytest.mark.parametrize("seed", FOLDERS)

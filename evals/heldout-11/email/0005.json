@@ -1,0 +1,54 @@
+{
+  "source": "email",
+  "source_ref": "5",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 11; fictional merchant and bank",
+    "TRAP: forwarded; the top Date is the forward, not the purchase",
+    "TRAP: received date is the forward date; it must not become the purchase date",
+    "REVIEW: held-out set, measure only; decisions as the tuned set; reviewed by Claude at the user's request"
+  ],
+  "text": [
+    "From: me@example.com",
+    "Date: 16 Oct 2026",
+    "Subject: Fwd: Your Tidewater Outdoor receipt",
+    "",
+    "For the expense claim.",
+    "",
+    "---------- Forwarded message ---------",
+    "From: Tidewater Outdoor <receipts@tidewater.example>",
+    "Subject: Your Tidewater Outdoor receipt",
+    "Date: 13 Oct 2026",
+    "",
+    "1 x Dry Bag 20L                S$ 34.00",
+    "1 x Headlamp 300lm             S$ 45.90",
+    "",
+    "Total                          S$ 79.90"
+  ],
+  "received_at": "2026-10-16T10:02:00+08:00",
+  "fields": {
+    "merchant": "Tidewater Outdoor",
+    "date": "2026-10-13",
+    "currency": "SGD",
+    "total": "79.90",
+    "subtotal": null,
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Dry Bag 20L",
+      "quantity": "1",
+      "line_total": "34.00"
+    },
+    {
+      "name": "Headlamp 300lm",
+      "quantity": "1",
+      "line_total": "45.90"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

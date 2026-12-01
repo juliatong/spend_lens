@@ -1,0 +1,48 @@
+{
+  "source": "email",
+  "source_ref": "6",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 11; fictional merchant and bank",
+    "TRAP: bare $ (USD? SGD? AUD?); nothing in the text says which",
+    "DECIDED (earlier): unknown currency is null + review; a best reading must be flagged ambiguous",
+    "PARTIAL REPEAT: total 54.00 equals seed 9 by chance",
+    "REVIEW: held-out set, measure only; decisions as the tuned set; reviewed by Claude at the user's request"
+  ],
+  "text": [
+    "From: Northbeam Audio <shop@northbeam.example>",
+    "Subject: Thanks for shopping with Northbeam",
+    "Date: 07 Nov 2026",
+    "",
+    "1 x USB-C Cable 2m             $ 15.00",
+    "1 x Speaker Stand              $ 39.00",
+    "",
+    "Total                          $ 54.00"
+  ],
+  "received_at": "2026-11-07T10:02:00+08:00",
+  "fields": {
+    "merchant": "Northbeam Audio",
+    "date": "2026-11-07",
+    "currency": null,
+    "total": "54.00",
+    "subtotal": null,
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "USB-C Cable 2m",
+      "quantity": "1",
+      "line_total": "15.00"
+    },
+    {
+      "name": "Speaker Stand",
+      "quantity": "1",
+      "line_total": "39.00"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

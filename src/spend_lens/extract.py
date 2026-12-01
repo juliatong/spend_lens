@@ -11,7 +11,8 @@ import anthropic
 
 from spend_lens.schema import ExtractionResult
 
-PROMPT_VERSION = "ingest-v6"  # v2 currency ISO, v3 fees/merchant/refunds, v4 merchant name, v5 date format, v6 received
+PROMPT_VERSION = "ingest-v7"  # v2 currency ISO, v3 fees/merchant/refunds, v4 merchant name, v5 date format,
+                              # v6 received, v7 email Date header
 DEFAULT_MODEL = "claude-opus-5-5"
 
 # Server-side refusal fallbacks: on a policy decline, the API re-runs the request on
@@ -34,6 +35,8 @@ Rules:
 - <received>, when present, is when the message arrived, not the purchase date. Use it only to complete a
   printed date: the missing year, or day/month order (a purchase is on or shortly before it). If that settles
   the date, no issue is needed. If no purchase date is printed, date stays null: never copy <received> into it.
+- A receipt or invoice email's own Date header is printed text and counts as its purchase date, unless the body
+  prints a different purchase date. In a forwarded email, use the forwarded receipt's Date, not the outer one.
 - Money: decimal string without thousand separators. line_total is the total for the line, not the unit price.
 - Rounding lines (e.g. "ROUNDING -45") go in adjustments.
 - Shipping, delivery and similar fees go in service_charge, not adjustments.

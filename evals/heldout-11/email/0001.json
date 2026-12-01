@@ -1,0 +1,53 @@
+{
+  "source": "email",
+  "source_ref": "1",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 11; fictional merchant and bank",
+    "TRAP: tax-inclusive; GST is already inside the item prices",
+    "REVIEW: held-out set, measure only; decisions as the tuned set; reviewed by Claude at the user's request"
+  ],
+  "text": [
+    "From: Fern & Fold <hello@fernandfold.example>",
+    "Subject: Your Fern & Fold receipt",
+    "Date: 31 Oct 2026",
+    "",
+    "1 x Fountain Ink 50ml          S$ 12.40",
+    "1 x Brass Pen                  S$ 28.00",
+    "1 x A5 Dot Grid Notebook       S$ 16.90",
+    "",
+    "Total (incl. GST)              S$ 57.30",
+    "GST 9% included                S$ 4.73"
+  ],
+  "received_at": "2026-10-31T10:02:00+08:00",
+  "fields": {
+    "merchant": "Fern & Fold",
+    "date": "2026-10-31",
+    "currency": "SGD",
+    "total": "57.30",
+    "subtotal": null,
+    "tax": "4.73",
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Fountain Ink 50ml",
+      "quantity": "1",
+      "line_total": "12.40"
+    },
+    {
+      "name": "Brass Pen",
+      "quantity": "1",
+      "line_total": "28.00"
+    },
+    {
+      "name": "A5 Dot Grid Notebook",
+      "quantity": "1",
+      "line_total": "16.90"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}
