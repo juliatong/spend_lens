@@ -1,0 +1,162 @@
+{
+  "source": "cord",
+  "source_ref": "0",
+  "reviewed": true,
+  "notes": [
+    "merchant/date/currency: deleted from CORD's public release -> null"
+  ],
+  "text": [
+    "1 x Nasi Campur Bali 75,000",
+    "1 x Bbk Bengil Nasi 125,000",
+    "1 x MilkShake Starwb 37,000",
+    "1 x Ice Lemon Tea 24,000",
+    "1 x Nasi Ayam Dewata 70,000",
+    "3 x Free Ice Tea 0",
+    "1 x Organic Green Sa 65,000",
+    "1 x Ice Tea 18,000",
+    "1 x Ice Orange 29,000",
+    "1 x Ayam Suir Bali 85,000",
+    "2 x Tahu Goreng 36,000",
+    "2 x Tempe Goreng 36,000",
+    "1 x Tahu Telor Asin 40,000.",
+    "1 x Nasi Goreng Samb 70,000",
+    "3 x Bbk Panggang Sam 366,000",
+    "1 x Ayam Sambal Hija 92,000",
+    "2 x Hot Tea 44,000",
+    "1 x Ice Kopi 32,000",
+    "1 x Tahu Telor Asin 40,000",
+    "1 x Free Ice Tea 0",
+    "1 x Bebek Street 44,000",
+    "1 x Ice Tea Tawar 18,000",
+    "Sub-Total 1,346,000",
+    "Service 100,950",
+    "PB1 144,695",
+    "Rounding -45",
+    "Grand Total 1,591,600"
+  ],
+  "fields": {
+    "merchant": null,
+    "date": null,
+    "currency": null,
+    "total": "1591600",
+    "subtotal": "1346000",
+    "tax": "144695",
+    "service_charge": "100950",
+    "tip": null,
+    "discount": null,
+    "adjustments": "-45"
+  },
+  "line_items": [
+    {
+      "name": "Nasi Campur Bali",
+      "quantity": "1",
+      "line_total": "75000"
+    },
+    {
+      "name": "Bbk Bengil Nasi",
+      "quantity": "1",
+      "line_total": "125000"
+    },
+    {
+      "name": "MilkShake Starwb",
+      "quantity": "1",
+      "line_total": "37000"
+    },
+    {
+      "name": "Ice Lemon Tea",
+      "quantity": "1",
+      "line_total": "24000"
+    },
+    {
+      "name": "Nasi Ayam Dewata",
+      "quantity": "1",
+      "line_total": "70000"
+    },
+    {
+      "name": "Free Ice Tea",
+      "quantity": "3",
+      "line_total": "0"
+    },
+    {
+      "name": "Organic Green Sa",
+      "quantity": "1",
+      "line_total": "65000"
+    },
+    {
+      "name": "Ice Tea",
+      "quantity": "1",
+      "line_total": "18000"
+    },
+    {
+      "name": "Ice Orange",
+      "quantity": "1",
+      "line_total": "29000"
+    },
+    {
+      "name": "Ayam Suir Bali",
+      "quantity": "1",
+      "line_total": "85000"
+    },
+    {
+      "name": "Tahu Goreng",
+      "quantity": "2",
+      "line_total": "36000"
+    },
+    {
+      "name": "Tempe Goreng",
+      "quantity": "2",
+      "line_total": "36000"
+    },
+    {
+      "name": "Tahu Telor Asin",
+      "quantity": "1",
+      "line_total": "40000"
+    },
+    {
+      "name": "Nasi Goreng Samb",
+      "quantity": "1",
+      "line_total": "70000"
+    },
+    {
+      "name": "Bbk Panggang Sam",
+      "quantity": "3",
+      "line_total": "366000"
+    },
+    {
+      "name": "Ayam Sambal Hija",
+      "quantity": "1",
+      "line_total": "92000"
+    },
+    {
+      "name": "Hot Tea",
+      "quantity": "2",
+      "line_total": "44000"
+    },
+    {
+      "name": "Ice Kopi",
+      "quantity": "1",
+      "line_total": "32000"
+    },
+    {
+      "name": "Tahu Telor Asin",
+      "quantity": "1",
+      "line_total": "40000"
+    },
+    {
+      "name": "Free Ice Tea",
+      "quantity": "1",
+      "line_total": "0"
+    },
+    {
+      "name": "Bebek Street",
+      "quantity": "1",
+      "line_total": "44000"
+    },
+    {
+      "name": "Ice Tea Tawar",
+      "quantity": "1",
+      "line_total": "18000"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

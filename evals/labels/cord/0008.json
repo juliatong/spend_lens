@@ -1,0 +1,43 @@
+{
+  "source": "cord",
+  "source_ref": "8",
+  "reviewed": true,
+  "notes": [
+    "merchant/date/currency: deleted from CORD's public release -> null",
+    "DECIDED: Rp printed (CASH Rp 51.000) -> currency IDR"
+  ],
+  "text": [
+    "1x 36.000 36.000",
+    "Kimchi P",
+    "1x 0.000 Rp 0.000",
+    "Fre ice grentea",
+    "***TOTAL 36.000",
+    "CASH Rp 51.000",
+    "CHANGE 15.000"
+  ],
+  "fields": {
+    "merchant": null,
+    "date": null,
+    "currency": "IDR",
+    "total": "36000",
+    "subtotal": null,
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Kimchi P",
+      "quantity": "1",
+      "line_total": "36000"
+    },
+    {
+      "name": "Fre ice grentea",
+      "quantity": "1",
+      "line_total": "0"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

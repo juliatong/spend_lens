@@ -1,0 +1,48 @@
+{
+  "source": "cord",
+  "source_ref": "3",
+  "reviewed": true,
+  "notes": [
+    "merchant/date/currency: deleted from CORD's public release -> null"
+  ],
+  "text": [
+    "Bintang Bremer 1 59,000",
+    "Chicken H-H 1 190,000",
+    "Ades 1 10,000",
+    "Sub Total 259,000",
+    "Service 9,600",
+    "Tax 52,416",
+    "Discount 19,000",
+    "TOTAL 302,016"
+  ],
+  "fields": {
+    "merchant": null,
+    "date": null,
+    "currency": null,
+    "total": "302016",
+    "subtotal": "259000",
+    "tax": "52416",
+    "service_charge": "9600",
+    "tip": null,
+    "discount": "19000",
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Bintang Bremer",
+      "quantity": "1",
+      "line_total": "59000"
+    },
+    {
+      "name": "Chicken H-H",
+      "quantity": "1",
+      "line_total": "190000"
+    },
+    {
+      "name": "Ades",
+      "quantity": "1",
+      "line_total": "10000"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

@@ -1,0 +1,36 @@
+{
+  "source": "cord",
+  "source_ref": "4",
+  "reviewed": true,
+  "notes": [
+    "merchant/date/currency: deleted from CORD's public release -> null"
+  ],
+  "text": [
+    "BASO BIHUN 1 43.636 43.636",
+    "TOTAL 43.636",
+    "TAX 10.00 % 4.364",
+    "GRAND TOTAL 48.000",
+    "TUNAI 50.000",
+    "KEMBALI 2.000"
+  ],
+  "fields": {
+    "merchant": null,
+    "date": null,
+    "currency": null,
+    "total": "48000",
+    "subtotal": "43636",
+    "tax": "4364",
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "BASO BIHUN",
+      "quantity": "1",
+      "line_total": "43636"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

@@ -1,0 +1,46 @@
+{
+  "source": "cord",
+  "source_ref": "6",
+  "reviewed": true,
+  "notes": [
+    "merchant/date/currency: deleted from CORD's public release -> null"
+  ],
+  "text": [
+    "BASO TAHU 1 43,181 43,181",
+    "1 13.000 13,000",
+    "ES JERUK",
+    "56,181",
+    "TOTAL",
+    "5,618",
+    "TAX 10.00 %",
+    "GRAND TOTAL 61,799",
+    "62,000",
+    "TUNAI",
+    "KEMBALI 201"
+  ],
+  "fields": {
+    "merchant": null,
+    "date": null,
+    "currency": null,
+    "total": "61799",
+    "subtotal": "56181",
+    "tax": "5618",
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "BASO TAHU",
+      "quantity": "1",
+      "line_total": "43181"
+    },
+    {
+      "name": "ES JERUK",
+      "quantity": "1",
+      "line_total": "13000"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

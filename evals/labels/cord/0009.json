@@ -1,0 +1,36 @@
+{
+  "source": "cord",
+  "source_ref": "9",
+  "reviewed": true,
+  "notes": [
+    "merchant/date/currency: deleted from CORD's public release -> null"
+  ],
+  "text": [
+    "THAI ICED TEA",
+    "2 @20.000 40.000",
+    "SUB-TOTAL 40.000",
+    "GRANDTOTAL 40.000",
+    "CASH 100.000",
+    "CHANGED 60.000"
+  ],
+  "fields": {
+    "merchant": null,
+    "date": null,
+    "currency": null,
+    "total": "40000",
+    "subtotal": "40000",
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "THAI ICED TEA",
+      "quantity": "2",
+      "line_total": "40000"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

@@ -1,0 +1,63 @@
+{
+  "source": "cord",
+  "source_ref": "2",
+  "reviewed": true,
+  "notes": [
+    "merchant/date/currency: deleted from CORD's public release -> null"
+  ],
+  "text": [
+    "4 HAKAU UDANG 92,000",
+    "4 SIAO MAI BABI 80,000",
+    "3 CEKER AYAM 60,000",
+    "2 BAKPAO BKR C 42,000",
+    "CRISPY",
+    "3 TAHU GORENG 60,000",
+    "CRISPY",
+    "Subtotal 334,000",
+    "Total 334,000",
+    "CASH 350,000",
+    "Cash CHANGE -16,000",
+    "Total Item 5",
+    "Total Qty 16"
+  ],
+  "fields": {
+    "merchant": null,
+    "date": null,
+    "currency": null,
+    "total": "334000",
+    "subtotal": "334000",
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "HAKAU UDANG",
+      "quantity": "4",
+      "line_total": "92000"
+    },
+    {
+      "name": "SIAO MAI BABI",
+      "quantity": "4",
+      "line_total": "80000"
+    },
+    {
+      "name": "CEKER AYAM",
+      "quantity": "3",
+      "line_total": "60000"
+    },
+    {
+      "name": "BAKPAO BKR C CRISPY",
+      "quantity": "2",
+      "line_total": "42000"
+    },
+    {
+      "name": "TAHU GORENG CRISPY",
+      "quantity": "3",
+      "line_total": "60000"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

@@ -1,0 +1,62 @@
+{
+  "source": "cord",
+  "source_ref": "5",
+  "reviewed": true,
+  "notes": [
+    "merchant/date/currency: deleted from CORD's public release -> null",
+    "DECIDED: Coupon 100,000 is a payment (after TOTAL, like BCA Card), not a discount -> total 261333, discount null"
+  ],
+  "text": [
+    "1 Lasagna 45,000",
+    "1 Spaghetti ChickPesto 55,000",
+    "1 BangBang Chick Wings 49,000",
+    "1 Iced Cappuccino 33,000",
+    "1 Gypsy Gelato Ice Tea 39,000",
+    "SUBTOTAL 221,000",
+    "Service 16,575",
+    "PB1 23,758",
+    "TOTAL 261,333",
+    "Coupon 100,000",
+    "BCA Card 161,333"
+  ],
+  "fields": {
+    "merchant": null,
+    "date": null,
+    "currency": null,
+    "total": "261333",
+    "subtotal": "221000",
+    "tax": "23758",
+    "service_charge": "16575",
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Lasagna",
+      "quantity": "1",
+      "line_total": "45000"
+    },
+    {
+      "name": "Spaghetti ChickPesto",
+      "quantity": "1",
+      "line_total": "55000"
+    },
+    {
+      "name": "BangBang Chick Wings",
+      "quantity": "1",
+      "line_total": "49000"
+    },
+    {
+      "name": "Iced Cappuccino",
+      "quantity": "1",
+      "line_total": "33000"
+    },
+    {
+      "name": "Gypsy Gelato Ice Tea",
+      "quantity": "1",
+      "line_total": "39000"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

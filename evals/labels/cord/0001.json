@@ -1,0 +1,68 @@
+{
+  "source": "cord",
+  "source_ref": "1",
+  "reviewed": true,
+  "notes": [
+    "merchant/date/currency: deleted from CORD's public release -> null"
+  ],
+  "text": [
+    "1 SPGTHY BOLOGNASE 58,000",
+    "1 PEPPER AUS 165,000",
+    "WELL DONE",
+    "1 WAGYU RIBEYE 195,000",
+    "MEDIUM WELL",
+    "1 ICED LEMON TEA 22,000",
+    "1 FUSION TEA LYCHE 28,000",
+    "1 NUTTELA BROWNIES 35,000",
+    "SUBTOTAL 503,000",
+    "52,815",
+    "PB1",
+    "SVC CHRG 25,150",
+    "DUE 580,965"
+  ],
+  "fields": {
+    "merchant": null,
+    "date": null,
+    "currency": null,
+    "total": "580965",
+    "subtotal": "503000",
+    "tax": "52815",
+    "service_charge": "25150",
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "SPGTHY BOLOGNASE",
+      "quantity": "1",
+      "line_total": "58000"
+    },
+    {
+      "name": "PEPPER AUS (WELL DONE)",
+      "quantity": "1",
+      "line_total": "165000"
+    },
+    {
+      "name": "WAGYU RIBEYE (MEDIUM WELL)",
+      "quantity": "1",
+      "line_total": "195000"
+    },
+    {
+      "name": "ICED LEMON TEA",
+      "quantity": "1",
+      "line_total": "22000"
+    },
+    {
+      "name": "FUSION TEA LYCHE",
+      "quantity": "1",
+      "line_total": "28000"
+    },
+    {
+      "name": "NUTTELA BROWNIES",
+      "quantity": "1",
+      "line_total": "35000"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

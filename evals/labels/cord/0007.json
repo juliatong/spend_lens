@@ -1,0 +1,38 @@
+{
+  "source": "cord",
+  "source_ref": "7",
+  "reviewed": true,
+  "notes": [
+    "merchant/date/currency: deleted from CORD's public release -> null",
+    "DECIDED: '1.00xITEMS' printed under the only item -> quantity 1"
+  ],
+  "text": [
+    "PKT AYAM 33,000",
+    "1.00xITEMS",
+    "SUBTOTAL 33,000",
+    "TAX 10% 3,300",
+    "TOTAL 36,300",
+    "CASH 50,000",
+    "CHANGE 13,700"
+  ],
+  "fields": {
+    "merchant": null,
+    "date": null,
+    "currency": null,
+    "total": "36300",
+    "subtotal": "33000",
+    "tax": "3300",
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "PKT AYAM",
+      "quantity": "1",
+      "line_total": "33000"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}
