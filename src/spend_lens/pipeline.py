@@ -4,7 +4,7 @@
     recheck: saved receipts -> derive again (no Claude, $0) -> update if anything changed
 
 Claude's answer (extraction) is stored as-is. Everything code computes from it is
-"derived": checks, status, reasons and currency_final. Derived data can be recomputed
+"derived": checks, status, reasons, currency_final and amounts. Derived data can be recomputed
 for free whenever the rules change; Claude's answer can only change by paying again.
 """
 
@@ -13,7 +13,7 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timezone
 from typing import Any
 
-from spend_lens.checks import CheckResult, Source, Status, decide_status, run_checks, to_iso
+from spend_lens.checks import CheckResult, Source, Status, decide_status, plain_amounts, run_checks, to_iso
 from spend_lens.extract import DEFAULT_MODEL, extract
 from spend_lens.schema import ExtractionResult
 from spend_lens.store import ReceiptRecord, all_records, content_hash, get_by_hash, save, update_derived
@@ -25,13 +25,14 @@ class Derived:
     status: Status
     reasons: list[str]
     currency_final: str | None  # ISO code; Claude's raw value stays in extraction.currency
+    amounts: dict[str, str | None]  # plain money strings; Claude's raw values stay in extraction
 
 
 def derive(result: ExtractionResult, raw_text: str, source: Source, ingested_on: date) -> Derived:
     """Steps 5-6 plus normalising. Pure code, shared by ingest and recheck so they can't drift."""
     checks = run_checks(result, raw_text, today=ingested_on)
     status, reasons = decide_status(result, checks, source)
-    return Derived(checks, status, reasons, to_iso(result.currency.value))
+    return Derived(checks, status, reasons, to_iso(result.currency.value), plain_amounts(result))
 
 
 def ingest(
@@ -69,6 +70,7 @@ def ingest(
         review_reasons=derived.reasons,
         currency_final=derived.currency_final,
         currency_source="extracted" if derived.currency_final else None,
+        amounts=derived.amounts,
         model=extraction.model,
         prompt_version=extraction.prompt_version,
         attempts=1,  # retries come in E5c
@@ -88,6 +90,7 @@ class Change:
     new_reasons: list[str]
     old_currency: str | None
     new_currency: str | None
+    amounts_changed: list[str]  # money fields whose plain value changed
 
 
 def recheck(conn: sqlite3.Connection) -> list[Change]:
@@ -101,10 +104,11 @@ def recheck(conn: sqlite3.Connection) -> list[Change]:
         derived = derive(record.extraction, record.raw_text, record.source, record.ingested_at.date())
         if record.currency_source == "reviewer":
             derived = replace(derived, currency_final=record.currency_final)
-        old = (record.status, record.review_reasons, record.currency_final)
-        if (derived.status, derived.reasons, derived.currency_final) != old:
+        old = (record.status, record.review_reasons, record.currency_final, record.amounts)
+        if (derived.status, derived.reasons, derived.currency_final, derived.amounts) != old:
             assert record.id is not None
             update_derived(conn, record.id, derived)
+            amounts_changed = [k for k, v in derived.amounts.items() if record.amounts.get(k) != v]
             changes.append(Change(record.id, record.status, derived.status, derived.reasons,
-                                  record.currency_final, derived.currency_final))
+                                  record.currency_final, derived.currency_final, amounts_changed))
     return changes

@@ -103,3 +103,25 @@ def test_recheck_never_overrides_a_reviewer(conn):
         conn.execute("UPDATE receipts SET currency_final = 'SGD', currency_source = 'reviewer'")
     recheck(conn)
     assert list_by_status(conn, "ok")[0].currency_final == "SGD"
+
+
+# --- money: Claude's raw answer kept, code derives a plain amount ----------
+
+DOT_SMS = SMS_EXTRACTION.model_copy(update={"total": SMS_EXTRACTION.total.model_copy(update={"value": "6.500"})})
+
+
+def test_separator_becomes_plain_amount_but_raw_answer_is_kept(conn):
+    record, _ = ingest(SMS, "sms", conn=conn, client=FakeClient(parsed=DOT_SMS), now=NOW)
+    assert record.amounts["total"] == "6500"
+    assert record.extraction.total.value == "6.500"  # so we can still measure the prompt
+
+
+def test_recheck_backfills_amounts_for_free(conn):
+    client = FakeClient()
+    ingest(SMS, "sms", conn=conn, client=client, now=NOW)
+    with conn:  # what rows saved before this column existed look like
+        conn.execute("UPDATE receipts SET amounts = '{}'")
+    changes = recheck(conn)
+    assert [c.amounts_changed for c in changes] == [["total"]]
+    assert list_by_status(conn, "ok")[0].amounts["total"] == "6.50"
+    assert len(client.calls) == 1

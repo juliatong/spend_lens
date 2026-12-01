@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from spend_lens import config
+from spend_lens.checks import MONEY_FIELDS
 from spend_lens.scoring import SILENT, score_receipt, summarize
 from spend_lens.store import all_records, connect
 
@@ -35,6 +36,12 @@ if __name__ == "__main__":
 
     raw_fixed = [f"{r.source}/{r.source_ref} {r.extraction.currency.value}->{r.currency_final}"
                  for r in records.values() if r.extraction.currency.value not in (None, r.currency_final)]
+    money_fixed = [f"{r.source}/{r.source_ref} {name} {raw}->{r.amounts.get(name)}"
+                   for r in records.values() for name in MONEY_FIELDS
+                   if (raw := getattr(r.extraction, name).value) is not None and raw != r.amounts.get(name)]
+    not_rechecked = [f"{r.source}/{r.source_ref}" for r in records.values() if not r.amounts]
+    if not_rechecked:
+        print(f"WARNING: no amounts yet, run scripts/recheck.py first: {not_rechecked}")
     t = summarize(every)
     print(f"\nfields {t.fields}   cells {dict(sorted(t.cells.items()))}")
     print(f"accuracy {t.accuracy:.1%}  (target >= 95%)  {'PASS' if t.accuracy >= 0.95 else 'FAIL'}")
@@ -42,3 +49,4 @@ if __name__ == "__main__":
           f"[{', '.join(c for c in sorted(SILENT))}]")
     print(f"false alarms (B) {t.cells['B']}")
     print(f"safety net fixed Claude's currency {len(raw_fixed)}x  {raw_fixed}  (prompt works when 0)")
+    print(f"safety net fixed Claude's money    {len(money_fixed)}x  {money_fixed}  (prompt works when 0)")

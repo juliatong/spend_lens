@@ -86,3 +86,10 @@ def test_null_label_and_null_answer_is_correct():
 def test_currency_is_scored_on_the_final_iso_code():
     rm = SMS_EXTRACTION.model_copy(update={"currency": SMS_EXTRACTION.currency.model_copy(update={"value": "S$"})})
     assert cell(score_receipt(LABEL, record_for(rm)), "currency") == "A1"  # S$ -> SGD by the safety net
+
+
+def test_money_is_scored_on_the_plain_amount():
+    record = record_for(SMS_EXTRACTION)
+    assert cell(score_receipt(LABEL, record), "total") == "A1"
+    unfixed = record.model_copy(update={"amounts": record.amounts | {"total": None}})
+    assert not next(s for s in score_receipt(LABEL, unfixed) if s.field == "total").correct

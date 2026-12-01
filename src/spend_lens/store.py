@@ -28,6 +28,7 @@ class ReceiptRecord(BaseModel):
     review_reasons: list[str]
     currency_final: str | None
     currency_source: Literal["extracted", "reviewer"] | None
+    amounts: dict[str, str | None] = {}  # plain money strings derived from extraction; {} until recheck
     my_share: str | None = None
     share_source: Literal["user", "none"] = "none"
     model: str
@@ -52,7 +53,8 @@ CREATE TABLE IF NOT EXISTS receipts (
     review_reasons  TEXT NOT NULL,                 -- JSON
     currency_final  TEXT,
     currency_source TEXT CHECK (currency_source IN ('extracted', 'reviewer')),
-    my_share        TEXT,                          -- decimal string, never float
+    amounts         TEXT NOT NULL DEFAULT '{}',    -- JSON: {"total": "40000", ...}, sum these
+    my_share       TEXT,                          -- decimal string, never float
     share_source    TEXT NOT NULL CHECK (share_source IN ('user', 'none')),
     model           TEXT NOT NULL,
     prompt_version  TEXT NOT NULL,
@@ -65,7 +67,12 @@ CREATE TABLE IF NOT EXISTS receipts (
 CREATE INDEX IF NOT EXISTS receipts_status ON receipts (status);
 """
 
-JSON_COLUMNS = ("extraction", "checks", "review_reasons")
+JSON_COLUMNS = ("extraction", "checks", "review_reasons", "amounts")
+
+# Columns added after the first release: (name, ALTER statement). Old .db files get them on connect.
+MIGRATIONS = [
+    ("amounts", "ALTER TABLE receipts ADD COLUMN amounts TEXT NOT NULL DEFAULT '{}'"),
+]
 
 
 def content_hash(raw_text: str) -> str:
@@ -78,6 +85,11 @@ def connect(path: str = "spendlens.db") -> sqlite3.Connection:
     conn = sqlite3.connect(path, check_same_thread=False)  # FastAPI may use it from a worker thread
     conn.row_factory = sqlite3.Row
     conn.executescript(TABLE)
+    have = {row["name"] for row in conn.execute("PRAGMA table_info(receipts)")}
+    with conn:
+        for column, alter in MIGRATIONS:
+            if column not in have:
+                conn.execute(alter)  # new column only; the values come from running recheck
     return conn
 
 
@@ -140,8 +152,9 @@ def update_derived(conn: sqlite3.Connection, id_: int, derived) -> None:
         conn.execute(
             "UPDATE receipts SET checks = ?, status = ?, review_reasons = ?, currency_final = ?,"
             " currency_source = CASE WHEN currency_source = 'reviewer' THEN 'reviewer'"
-            "                        WHEN ? IS NOT NULL THEN 'extracted' END"
+            "                        WHEN ? IS NOT NULL THEN 'extracted' END,"
+            " amounts = ?"
             " WHERE id = ?",
             (json.dumps([asdict(c) for c in derived.checks]), derived.status, json.dumps(derived.reasons),
-             derived.currency_final, derived.currency_final, id_),
+             derived.currency_final, derived.currency_final, json.dumps(derived.amounts), id_),
         )

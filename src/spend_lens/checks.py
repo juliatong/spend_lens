@@ -215,6 +215,23 @@ def currency_is_known(result: ExtractionResult, raw_text: str) -> CheckResult:
     return CheckResult(name, passed=True)
 
 
+# --- money safety net -------------------------------------------------------
+
+
+def to_plain(amount: str | None) -> str | None:
+    """'40.000' -> '40000', '1,234.50' -> '1234.50': a string Decimal() reads right.
+
+    Decimal('40.000') is 40, not 40000, so Claude's raw value must never be summed directly.
+    None when unreadable; evidence_matches_value already flags that.
+    """
+    parsed = parse_money(amount) if amount is not None else None
+    return format(parsed, "f") if parsed is not None else None
+
+
+def plain_amounts(result: ExtractionResult) -> dict[str, str | None]:
+    return {name: to_plain(getattr(result, name).value) for name in MONEY_FIELDS}
+
+
 # --- running all checks and deciding status -------------------------------
 
 ALL_CHECKS = [wrapper_rules, evidence_in_text, evidence_matches_value, sum_matches_total, date_not_future,

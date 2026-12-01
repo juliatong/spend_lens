@@ -280,3 +280,18 @@ def test_currency_is_known_flags_a_bare_dollar():
 
 def test_currency_is_known_skips_when_no_currency():
     assert currency_is_known(make(**RECEIPT_1), "").skipped
+
+
+from spend_lens.checks import to_plain  # noqa: E402
+
+
+@pytest.mark.parametrize("raw, plain", [
+    ("40.000", "40000"),       # IDR thousands dot: Decimal("40.000") would be 40
+    ("1,234.50", "1234.50"),
+    ("6.50", "6.50"),
+    ("-2.00", "-2.00"),
+    ("RM 6.50", None),         # not a number: evidence_matches_value flags it
+    (None, None),
+])
+def test_to_plain(raw, plain):
+    assert to_plain(raw) == plain

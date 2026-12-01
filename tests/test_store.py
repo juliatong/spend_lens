@@ -7,7 +7,7 @@ import pytest
 
 from spend_lens.checks import CheckResult
 from spend_lens.schema import ExtractionResult
-from spend_lens.store import ReceiptRecord, connect, content_hash, get_by_hash, list_by_status, save
+from spend_lens.store import TABLE, ReceiptRecord, connect, content_hash, get_by_hash, list_by_status, save
 
 MISSING = {"value": None, "evidence": None, "issue": "not_present"}
 FIELDS = ["merchant", "date", "currency", "total", "subtotal", "tax",
@@ -75,3 +75,14 @@ def test_database_rejects_an_invalid_status(conn):
                      "review_reasons, share_source, model, prompt_version, attempts, input_tokens, "
                      "output_tokens, ingested_at) VALUES ('h', 'sms', 't', '{}', '[]', 'maybe', '[]', "
                      "'none', 'm', 'v', 1, 0, 0, 'now')")
+
+
+def test_connect_adds_new_columns_to_an_old_database(tmp_path):
+    path = str(tmp_path / "old.db")
+    old = sqlite3.connect(path)
+    before = "\n".join(line for line in TABLE.splitlines() if "amounts" not in line)
+    old.executescript(before)  # the table as it was before the amounts column
+    old.close()
+    columns = {row["name"] for row in connect(path).execute("PRAGMA table_info(receipts)")}
+    assert "amounts" in columns
+    connect(path)  # second connect: column already there, no error

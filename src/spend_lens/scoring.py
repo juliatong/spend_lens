@@ -58,8 +58,13 @@ def score_receipt(label: dict, record: ReceiptRecord) -> list[FieldScore]:
     for name in FIELDS:
         expected = label["fields"][name]
         f = getattr(record.extraction, name)
-        # Currency is graded on what the ledger uses: the ISO code derived from Claude's answer.
-        got = record.currency_final if name == "currency" else f.value
+        # Graded on what the ledger uses: the ISO code and the plain amounts derived from Claude's answer.
+        if name == "currency":
+            got = record.currency_final
+        elif name in MONEY_FIELDS:
+            got = record.amounts.get(name)
+        else:
+            got = f.value
         if _same(name, expected, got):
             cell: Cell = "D" if got is None else ("B" if f.issue else "A1")
             scores.append(FieldScore(name, expected, got, True, cell))
