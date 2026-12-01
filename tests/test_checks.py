@@ -216,9 +216,29 @@ def test_status_ok_when_everything_is_clean():
 def test_status_review_when_currency_not_present():
     # Your E2 decision: no currency printed -> no default, a human decides.
     result = make(**(GOOD | {"currency": MISSING}))
-    status, reasons = decide_status(result, run_checks(result, GOOD_RAW), "cord")
+    status, reasons = decide_status(result, run_checks(result, GOOD_RAW), "sroie")
     assert status == "needs_review"
     assert "missing currency (not_present)" in reasons
+
+
+# CORD's public release deleted merchant, date and currency: only total is required.
+CORD_REDACTED = dict(RECEIPT_1)  # merchant/date/currency stay MISSING
+CORD_RAW = "\n".join(i["evidence"] for i in RECEIPT_1["line_items"]) + \
+           "\nSERVICE 25,150\nTAX 52,815\nTOTAL 580,965"
+
+
+def test_status_cord_ok_without_redacted_fields():
+    result = make(**CORD_REDACTED)
+    status, reasons = decide_status(result, run_checks(result, CORD_RAW), "cord")
+    assert (status, reasons) == ("ok", [])
+
+
+def test_status_cord_invented_merchant_still_flagged():
+    # Relaxing "required" must not let a made-up value through: grounding still catches it.
+    result = make(**(CORD_REDACTED | {"merchant": found("Warung Bali", "Warung Bali")}))
+    status, reasons = decide_status(result, run_checks(result, CORD_RAW), "cord")
+    assert status == "needs_review"
+    assert any(r.startswith("failed evidence_in_text") for r in reasons)
 
 
 def test_status_sms_does_not_require_merchant():

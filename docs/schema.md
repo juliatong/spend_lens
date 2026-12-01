@@ -112,8 +112,9 @@ Required fields depend on `source` (code decides, not the model):
 
 | Source | Required |
 |---|---|
-| `cord`, `sroie`, `email`, `manual` | `merchant`, `date`, `currency`, `total` |
+| `sroie`, `email`, `manual` | `merchant`, `date`, `currency`, `total` |
 | `sms` | `date`, `currency`, `total` (merchant is often a bank descriptor like `GRAB*FOOD`) |
+| `cord` | `total` (the public release deleted merchant, date and currency; flagging them on every receipt would be noise. A made-up value still fails `evidence_in_text`) |
 
 Tolerance for `sum_matches_total` = the smallest unit printed on the receipt (`0.01` if any amount has cents, else `1`). Rounding lines go in `adjustments`, so a large tolerance would only hide errors. Skipped (not passed) when there are no line items.
 

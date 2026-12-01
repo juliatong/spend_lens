@@ -196,6 +196,7 @@ ALL_CHECKS = [wrapper_rules, evidence_in_text, evidence_matches_value, sum_match
 Source = Literal["cord", "sroie", "email", "sms", "manual"]
 REQUIRED: dict[str, tuple[str, ...]] = {
     "sms": ("date", "currency", "total"),  # merchant is often a bank descriptor like GRAB*FOOD
+    "cord": ("total",),  # the public dataset deleted merchant, date and currency: they can never be there
 }
 DEFAULT_REQUIRED = ("merchant", "date", "currency", "total")
 
