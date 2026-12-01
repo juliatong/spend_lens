@@ -148,3 +148,27 @@ def test_scan_never_sends_received_date(conn):
     record, _ = ingest(SMS, "cord", conn=conn, client=client, now=NOW, received_at=RECEIVED)
     assert "<received>" not in sent_text(client)  # an upload time is not a purchase date
     assert record.received_at == RECEIVED  # still kept, as provenance
+
+
+# --- line totals: same pattern as amounts -----------------------------------------
+
+from spend_lens.schema import LineItem  # noqa: E402
+
+DOT_LINE = SMS_EXTRACTION.model_copy(update={"line_items": [
+    LineItem(name="COFFEE", quantity="1", line_total="6.500", evidence="SGD 6.50")]})
+
+
+def test_line_total_becomes_plain_but_raw_answer_is_kept(conn):
+    record, _ = ingest(SMS, "sms", conn=conn, client=FakeClient(parsed=DOT_LINE), now=NOW)
+    assert record.line_totals == ["6500"]
+    assert record.extraction.line_items[0].line_total == "6.500"
+
+
+def test_recheck_backfills_line_totals_for_free(conn):
+    client = FakeClient(parsed=DOT_LINE)
+    ingest(SMS, "sms", conn=conn, client=client, now=NOW)
+    with conn:  # rows saved before this column existed
+        conn.execute("UPDATE receipts SET line_totals = '[]'")
+    changes = recheck(conn)
+    assert changes[0].amounts_changed == ["line_totals"]
+    assert len(client.calls) == 1

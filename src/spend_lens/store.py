@@ -29,6 +29,7 @@ class ReceiptRecord(BaseModel):
     currency_final: str | None
     currency_source: Literal["extracted", "reviewer"] | None
     amounts: dict[str, str | None] = {}  # plain money strings derived from extraction; {} until recheck
+    line_totals: list[str | None] = []  # plain line_total per line item, same order; [] until recheck
     my_share: str | None = None
     share_source: Literal["user", "none"] = "none"
     model: str
@@ -55,6 +56,7 @@ CREATE TABLE IF NOT EXISTS receipts (
     currency_final  TEXT,
     currency_source TEXT CHECK (currency_source IN ('extracted', 'reviewer')),
     amounts         TEXT NOT NULL DEFAULT '{}',    -- JSON: {"total": "40000", ...}, sum these
+    line_totals     TEXT NOT NULL DEFAULT '[]',    -- JSON: ["40000", ...], one per line item
     my_share       TEXT,                          -- decimal string, never float
     share_source    TEXT NOT NULL CHECK (share_source IN ('user', 'none')),
     model           TEXT NOT NULL,
@@ -69,12 +71,13 @@ CREATE TABLE IF NOT EXISTS receipts (
 CREATE INDEX IF NOT EXISTS receipts_status ON receipts (status);
 """
 
-JSON_COLUMNS = ("extraction", "checks", "review_reasons", "amounts")
+JSON_COLUMNS = ("extraction", "checks", "review_reasons", "amounts", "line_totals")
 
 # Columns added after the first release: (name, ALTER statement). Old .db files get them on connect.
 MIGRATIONS = [
     ("amounts", "ALTER TABLE receipts ADD COLUMN amounts TEXT NOT NULL DEFAULT '{}'"),
     ("received_at", "ALTER TABLE receipts ADD COLUMN received_at TEXT"),
+    ("line_totals", "ALTER TABLE receipts ADD COLUMN line_totals TEXT NOT NULL DEFAULT '[]'"),
 ]
 
 
@@ -156,8 +159,9 @@ def update_derived(conn: sqlite3.Connection, id_: int, derived) -> None:
             "UPDATE receipts SET checks = ?, status = ?, review_reasons = ?, currency_final = ?,"
             " currency_source = CASE WHEN currency_source = 'reviewer' THEN 'reviewer'"
             "                        WHEN ? IS NOT NULL THEN 'extracted' END,"
-            " amounts = ?"
+            " amounts = ?, line_totals = ?"
             " WHERE id = ?",
             (json.dumps([asdict(c) for c in derived.checks]), derived.status, json.dumps(derived.reasons),
-             derived.currency_final, derived.currency_final, json.dumps(derived.amounts), id_),
+             derived.currency_final, derived.currency_final, json.dumps(derived.amounts),
+             json.dumps(derived.line_totals), id_),
         )

@@ -115,3 +115,13 @@ def test_merchant_store_number_is_wrong_unless_accepted():
 
 def test_merchant_different_outlet_is_wrong():
     assert merchant_cell("TIONG BAHRU BAKERY", "TIONG BAHRU BAKERY SAFRA") != "A1"
+
+
+def test_line_items_are_scored_on_the_plain_line_totals():
+    label = LABEL | {"line_items": [{"name": "Kimchi P", "quantity": "1", "line_total": "6500"}]}
+    ext = SMS_EXTRACTION.model_copy(update={"line_items": [
+        LineItem(name="KIMCHI PANCAKE", quantity="1", line_total="6.500", evidence="SGD 6.50")]})
+    record = record_for(ext, status="ok")
+    assert cell(score_receipt(label, record), "line[0]") == "A1"  # 6.500 -> 6500 by the net
+    not_rechecked = record.model_copy(update={"line_totals": []})
+    assert not next(s for s in score_receipt(label, not_rechecked) if s.field == "line[0]").correct

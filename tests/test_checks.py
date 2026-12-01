@@ -333,3 +333,13 @@ def test_refund_is_negative(raw, total, ok):
 
 def test_refund_is_negative_skips_without_total():
     assert refund_is_negative(make(), REFUND_SMS).skipped
+
+
+from spend_lens.checks import plain_line_totals  # noqa: E402
+
+
+def test_plain_line_totals_keep_order_and_fix_separators():
+    result = make(line_items=[{"name": "A", "quantity": "1", "line_total": "40.000", "evidence": "x"},
+                              {"name": "B", "quantity": "1", "line_total": None, "evidence": "y"},
+                              {"name": "C", "quantity": "2", "line_total": "12.50", "evidence": "z"}])
+    assert plain_line_totals(result) == ["40000", None, "12.50"]

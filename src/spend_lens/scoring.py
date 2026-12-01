@@ -89,7 +89,11 @@ def score_receipt(label: dict, record: ReceiptRecord) -> list[FieldScore]:
     def key(quantity, line_total):
         return (_number(quantity), _number(line_total))
 
-    unmatched = list(record.extraction.line_items)
+    # Graded on the plain line_totals the ledger sums, not Claude's raw strings.
+    plain = record.line_totals if len(record.line_totals) == len(record.extraction.line_items) else []
+    lines = [item.model_copy(update={"line_total": plain[i] if plain else None})
+             for i, item in enumerate(record.extraction.line_items)]
+    unmatched = list(lines)
     for i, item in enumerate(label["line_items"]):
         want = key(item["quantity"], item["line_total"])
         shown = f"{item['quantity']} x {item['line_total']}"

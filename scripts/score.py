@@ -40,7 +40,12 @@ if __name__ == "__main__":
     money_fixed = [f"{r.source}/{r.source_ref} {name} {raw}->{r.amounts.get(name)}"
                    for r in records.values() for name in MONEY_FIELDS
                    if (raw := getattr(r.extraction, name).value) is not None and raw != r.amounts.get(name)]
-    not_rechecked = [f"{r.source}/{r.source_ref}" for r in records.values() if not r.amounts]
+    money_fixed += [f"{r.source}/{r.source_ref} line[{i}] {item.line_total}->{plain}"
+                    for r in records.values()
+                    for i, (item, plain) in enumerate(zip(r.extraction.line_items, r.line_totals, strict=False))
+                    if item.line_total is not None and item.line_total != plain]
+    not_rechecked = [f"{r.source}/{r.source_ref}" for r in records.values()
+                     if not r.amounts or len(r.line_totals) != len(r.extraction.line_items)]
     if not_rechecked:
         print(f"WARNING: no amounts yet, run scripts/recheck.py first: {not_rechecked}")
     t = summarize(every)

@@ -277,6 +277,11 @@ def plain_amounts(result: ExtractionResult) -> dict[str, str | None]:
     return {name: to_plain(getattr(result, name).value) for name in MONEY_FIELDS}
 
 
+def plain_line_totals(result: ExtractionResult) -> list[str | None]:
+    """One plain line_total per line item, same order as extraction.line_items."""
+    return [to_plain(item.line_total) for item in result.line_items]
+
+
 # --- running all checks and deciding status -------------------------------
 
 ALL_CHECKS = [wrapper_rules, evidence_in_text, evidence_matches_value, sum_matches_total, date_is_iso,
