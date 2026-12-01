@@ -1,0 +1,59 @@
+{
+  "source": "sroie",
+  "source_ref": "13",
+  "reviewed": true,
+  "notes": [
+    "DECIDED: printed zero is '0.00', null means not printed",
+    "DECIDED: currency as ISO code (RM -> MYR) so ledger totals don't split",
+    "REVIEW: decisions by a human; values checked by script (printed in text, nulls have no line, sums add up)"
+  ],
+  "text": [
+    "RESTORAN HASSANBISTRO",
+    "NO.2-1-1 JALAN SETIA PRIMA Q",
+    "U 13/Q SETIA ALAM 40170",
+    "SHAH ALAM",
+    "SELANGOR",
+    "TAX INVOICE",
+    "TERMINAL : C1",
+    "CASHIER : HASSAN",
+    "BILL NO : C1-0170778",
+    "DATE : 12/28/2017 10:17:32 PM",
+    "TOKEN : CT1",
+    "TABLE : CT1",
+    "PR T QTY U.PRICE GST TOTAL",
+    "MAKANAN",
+    "1 15.00 0 15.00 ZR",
+    "TOTAL ITEMS = 1.00",
+    "TOTAL QTY = 1.00",
+    "SUB TOTAL RM 15.00",
+    "DISCOUNT RM 0.00",
+    "TOTAL EXCL .6% GST RM 15.00",
+    "GST 6% RM 0.00",
+    "TOTAL INCL .6% GST RM 15.00",
+    "ROUNDING RM 0.00",
+    "CASH RM 15.00",
+    "CHANGE RM 0.00",
+    "THANK YOU.COME AGAIN",
+    "2017-12-28 22:17PM"
+  ],
+  "fields": {
+    "merchant": "RESTORAN HASSANBISTRO",
+    "date": "2017-12-28",
+    "currency": "MYR",
+    "total": "15.00",
+    "subtotal": "15.00",
+    "tax": "0.00",
+    "service_charge": null,
+    "tip": null,
+    "discount": "0.00",
+    "adjustments": "0.00"
+  },
+  "line_items": [
+    {
+      "name": null,
+      "quantity": "1",
+      "line_total": "15.00"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

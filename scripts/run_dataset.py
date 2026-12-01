@@ -1,7 +1,7 @@
-"""E5b: send the first n CORD receipts through the real /ingest pipeline (real Claude, costs money).
+"""Send dataset receipts through the real /ingest pipeline (real Claude, costs money).
 
-    uv run python scripts/run_cord.py        # 1 receipt
-    uv run python scripts/run_cord.py 5      # 5 receipts
+    uv run python scripts/run_dataset.py cord 10              # first 10 CORD receipts
+    uv run python scripts/run_dataset.py sroie 8 9 11 13 20   # these SROIE rows
 
 Receipts already in the database are skipped by ingest() (same hash): re-running is free.
 """
@@ -13,6 +13,7 @@ from spend_lens.checks import MONEY_FIELDS
 from spend_lens.cord import load_cord
 from spend_lens.pipeline import ingest
 from spend_lens.schema import ExtractionResult
+from spend_lens.sroie import load_sroie
 from spend_lens.store import connect
 
 # USD per million tokens (input, output). From the claude-api skill's pricing table.
@@ -29,15 +30,25 @@ def show_fields(result: ExtractionResult) -> None:
         print(f"    {item.quantity!s:>4} x {item.name:30} {item.line_total!s:>10}   ev={item.evidence!r}")
 
 
-def main(n: int) -> None:
+def load(dataset: str, args: list[int]) -> list[tuple[str, str, object]]:
+    """(source_ref, text, the dataset's own total) for each receipt."""
+    if dataset == "cord":
+        return [(str(r.image_id), r.text, r.gt_parse.get("total", {}).get("total_price"))
+                for r in load_cord(args[0] if args else 1)]
+    if dataset == "sroie":
+        return [(str(r.index), r.text, r.tagged.get("total")) for r in load_sroie(args)]
+    raise SystemExit(f"unknown dataset {dataset!r}: use cord or sroie")
+
+
+def main(dataset: str, args: list[int]) -> None:
     conn = connect(config.db_path())
     total_cost = 0.0
-    for receipt in load_cord(n):
-        print(f"\n===== CORD image {receipt.image_id} =====")
-        print(receipt.text)
-        print("----- CORD answer key total:", receipt.gt_parse.get("total", {}).get("total_price"))
+    for ref, text, key_total in load(dataset, args):
+        print(f"\n===== {dataset} {ref} =====")
+        print(text)
+        print(f"----- {dataset} answer key total:", key_total)
 
-        record, created = ingest(receipt.text, "cord", conn=conn, source_ref=str(receipt.image_id))
+        record, created = ingest(text, dataset, conn=conn, source_ref=ref)
         if not created:
             print("----- already saved (id", record.id, "), Claude skipped, $0")
             continue
@@ -59,4 +70,4 @@ def main(n: int) -> None:
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 1)
+    main(sys.argv[1], [int(a) for a in sys.argv[2:]])

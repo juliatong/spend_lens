@@ -1,0 +1,77 @@
+{
+  "source": "sroie",
+  "source_ref": "20",
+  "reviewed": true,
+  "notes": [
+    "DECIDED: printed zero is '0.00', null means not printed",
+    "DECIDED: currency as ISO code (RM -> MYR) so ledger totals don't split",
+    "REVIEW: decisions by a human; values checked by script (printed in text, nulls have no line, sums add up)"
+  ],
+  "text": [
+    "SYL ROASTED DELIGHTS SDN. BHD.",
+    "1227039",
+    "75, JALAN SS 22/19, DAMANSARA JAYA, 47400 PJ,",
+    "TEL : 03-7731 8169",
+    "GST ID : 002046390272",
+    "DOC NO. : SO00022185 TABLE A10",
+    "CASHIER USER DATE: 06/03/2018",
+    "SALESPERSON: TIME: 12:06:00",
+    "DESCRIPTION QTY PRICE AMOUNT",
+    "(T02) BRAISED PORK 2.0 7.00 14.00",
+    "RICE WITH PEANUT",
+    "( T PORK - 1.0 12.00 12.00",
+    "SMALL",
+    "(V02) SOUR & SPICY 1.0 12.00 12.00",
+    "MUSTARD",
+    "(B03) JASMINE GREEN 2.0 2.30 4.60",
+    "TEA(HOT)",
+    "(R05) ROAST PORK + 1.0 11.90 11.90",
+    "ROAST CHICKEN RICE",
+    "TOTAL QTY: 7 51.42",
+    "TOTAL SALES (EXCLUDING GST) : 51.42",
+    "DISCOUNT : 0.00",
+    "TOTAL GST : 3.08",
+    "ROUNDING : 0.00",
+    "TOTAL SALES (INCLUSIVE OF GST) 54.50"
+  ],
+  "fields": {
+    "merchant": "SYL ROASTED DELIGHTS SDN. BHD.",
+    "date": "2018-03-06",
+    "currency": null,
+    "total": "54.50",
+    "subtotal": "51.42",
+    "tax": "3.08",
+    "service_charge": null,
+    "tip": null,
+    "discount": "0.00",
+    "adjustments": "0.00"
+  },
+  "line_items": [
+    {
+      "name": null,
+      "quantity": "2",
+      "line_total": "14.00"
+    },
+    {
+      "name": null,
+      "quantity": "1",
+      "line_total": "12.00"
+    },
+    {
+      "name": null,
+      "quantity": "1",
+      "line_total": "12.00"
+    },
+    {
+      "name": null,
+      "quantity": "2",
+      "line_total": "4.60"
+    },
+    {
+      "name": null,
+      "quantity": "1",
+      "line_total": "11.90"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}
