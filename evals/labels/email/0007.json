@@ -1,10 +1,11 @@
 {
   "source": "email",
   "source_ref": "7",
-  "reviewed": false,
+  "reviewed": true,
   "notes": [
     "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
-    "TRAP: unit price and line total on the same row; line_total is the line"
+    "TRAP: unit price and line total on the same row; line_total is the line",
+    "REVIEW: decisions by a human; values true by construction and checked by tests/test_synthetic.py"
   ],
   "text": [
     "From: Harvest Lane <noreply@harvestlane.example>",
@@ -45,5 +46,6 @@
       "quantity": "1",
       "line_total": "6.80"
     }
-  ]
+  ],
+  "reviewed_on": "2026-12-01"
 }

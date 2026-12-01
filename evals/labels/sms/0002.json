@@ -1,11 +1,12 @@
 {
   "source": "sms",
   "source_ref": "2",
-  "reviewed": false,
+  "reviewed": true,
   "notes": [
     "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
     "TRAP: two currencies",
-    "CHECK: total = USD 12.00, the transaction currency, matching the invoice (other option: SGD amount)"
+    "DECIDED: total = USD 12.00, the transaction currency, matching invoice email/2; the SGD amount is a conversion",
+    "REVIEW: decisions by a human; values true by construction and checked by tests/test_synthetic.py"
   ],
   "text": [
     "Harbour Bank: Card x1234 charged USD 12.00 (SGD 16.09) at BRIGHTWIRE.EXAMPLE on 28 Oct 2026. Foreign transaction fees may apply."
@@ -23,5 +24,6 @@
     "adjustments": null
   },
   "line_items": [],
-  "same_purchase": "email/2"
+  "same_purchase": "email/2",
+  "reviewed_on": "2026-12-01"
 }

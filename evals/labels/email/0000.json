@@ -1,11 +1,13 @@
 {
   "source": "email",
   "source_ref": "0",
-  "reviewed": false,
+  "reviewed": true,
   "notes": [
     "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
     "TRAP: shipping line",
-    "CHECK: schema has no shipping/delivery field; placed in service_charge (other option: adjustments)"
+    "DECIDED: shipping/delivery fee goes in service_charge (a fee for a service); no schema field for it",
+    "TRAP: pack size in the item name (e.g. 'Eggs x10'); quantity is the printed 'N x' prefix",
+    "REVIEW: decisions by a human; values true by construction and checked by tests/test_synthetic.py"
   ],
   "text": [
     "From: Kopi Lane <orders@kopilane.example>",
@@ -46,5 +48,6 @@
       "quantity": "1",
       "line_total": "12.80"
     }
-  ]
+  ],
+  "reviewed_on": "2026-12-01"
 }

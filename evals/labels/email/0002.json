@@ -1,11 +1,12 @@
 {
   "source": "email",
   "source_ref": "2",
-  "reviewed": false,
+  "reviewed": true,
   "notes": [
     "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
     "TRAP: billing period ends after the invoice date; date = invoice date",
-    "DECIDED (earlier): printed zero tax is '0.00'"
+    "DECIDED (earlier): printed zero tax is '0.00'",
+    "REVIEW: decisions by a human; values true by construction and checked by tests/test_synthetic.py"
   ],
   "text": [
     "From: Brightwire <billing@brightwire.example>",
@@ -36,5 +37,6 @@
       "quantity": "1",
       "line_total": "12.00"
     }
-  ]
+  ],
+  "reviewed_on": "2026-12-01"
 }

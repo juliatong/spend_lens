@@ -1,10 +1,11 @@
 {
   "source": "email",
   "source_ref": "9",
-  "reviewed": false,
+  "reviewed": true,
   "notes": [
     "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
-    "TRAP: thousands dots (Rp 1.343.100); three dates, invoice date is the purchase date"
+    "TRAP: thousands dots (Rp 1.343.100); three dates, invoice date is the purchase date",
+    "REVIEW: decisions by a human; values true by construction and checked by tests/test_synthetic.py"
   ],
   "text": [
     "From: Kayu Manis Guesthouse <stay@kayumanis.example>",
@@ -37,5 +38,6 @@
       "quantity": "3",
       "line_total": "1650000"
     }
-  ]
+  ],
+  "reviewed_on": "2026-12-01"
 }

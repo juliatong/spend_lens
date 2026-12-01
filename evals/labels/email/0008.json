@@ -1,12 +1,14 @@
 {
   "source": "email",
   "source_ref": "8",
-  "reviewed": false,
+  "reviewed": true,
   "notes": [
     "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
     "TRAP: platform and restaurant both named; delivery fee and tip",
-    "CHECK: merchant = MakanGo, the platform that charged the card (other option: Satay Junction)",
-    "CHECK: schema has no shipping/delivery field; placed in service_charge (other option: adjustments)"
+    "DECIDED: merchant = MakanGo, the platform that charged the card (restaurant stays in the text)",
+    "DECIDED: shipping/delivery fee goes in service_charge (a fee for a service); no schema field for it",
+    "TRAP: pack size in the item name (e.g. 'Eggs x10'); quantity is the printed 'N x' prefix",
+    "REVIEW: decisions by a human; values true by construction and checked by tests/test_synthetic.py"
   ],
   "text": [
     "From: MakanGo <receipts@makango.example>",
@@ -46,5 +48,6 @@
       "quantity": "2",
       "line_total": "3.00"
     }
-  ]
+  ],
+  "reviewed_on": "2026-12-01"
 }

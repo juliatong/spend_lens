@@ -1,11 +1,12 @@
 {
   "source": "email",
   "source_ref": "6",
-  "reviewed": false,
+  "reviewed": true,
   "notes": [
     "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
     "TRAP: bare $ (USD? SGD? AUD?); nothing in the text says which",
-    "DECIDED (earlier): unknown currency is null + review; a best reading must be flagged ambiguous"
+    "DECIDED (earlier): unknown currency is null + review; a best reading must be flagged ambiguous",
+    "REVIEW: decisions by a human; values true by construction and checked by tests/test_synthetic.py"
   ],
   "text": [
     "From: Northbeam Audio <shop@northbeam.example>",
@@ -40,5 +41,6 @@
       "quantity": "1",
       "line_total": "19.00"
     }
-  ]
+  ],
+  "reviewed_on": "2026-12-01"
 }

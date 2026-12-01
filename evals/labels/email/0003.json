@@ -1,10 +1,11 @@
 {
   "source": "email",
   "source_ref": "3",
-  "reviewed": false,
+  "reviewed": true,
   "notes": [
     "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
-    "TRAP: promo code discount printed as -RM; discount is positive"
+    "TRAP: promo code discount printed as -RM; discount is positive",
+    "REVIEW: decisions by a human; values true by construction and checked by tests/test_synthetic.py"
   ],
   "text": [
     "From: Lantern Books <orders@lanternbooks.example>",
@@ -41,5 +42,6 @@
       "quantity": "1",
       "line_total": "42.90"
     }
-  ]
+  ],
+  "reviewed_on": "2026-12-01"
 }

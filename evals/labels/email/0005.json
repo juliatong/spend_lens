@@ -1,10 +1,12 @@
 {
   "source": "email",
   "source_ref": "5",
-  "reviewed": false,
+  "reviewed": true,
   "notes": [
     "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
-    "TRAP: forwarded; the top Date is the forward, not the purchase"
+    "TRAP: forwarded; the top Date is the forward, not the purchase",
+    "TRAP: pack size in the item name (e.g. 'Eggs x10'); quantity is the printed 'N x' prefix",
+    "REVIEW: decisions by a human; values true by construction and checked by tests/test_synthetic.py"
   ],
   "text": [
     "From: me@example.com",
@@ -46,5 +48,6 @@
       "quantity": "1",
       "line_total": "45.90"
     }
-  ]
+  ],
+  "reviewed_on": "2026-12-01"
 }

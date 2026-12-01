@@ -1,11 +1,12 @@
 {
   "source": "sms",
   "source_ref": "3",
-  "reviewed": false,
+  "reviewed": true,
   "notes": [
     "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
     "TRAP: a refund, not a purchase",
-    "CHECK: schema has no refund rule; label uses a negative total (other option: positive + note)"
+    "DECIDED: refund total is negative (-9.50): a refund lowers spending",
+    "REVIEW: decisions by a human; values true by construction and checked by tests/test_synthetic.py"
   ],
   "text": [
     "Harbour Bank: Refund of SGD 9.50 from FERN&FOLD credited to card x1234 on 11 Oct 2026."
@@ -22,5 +23,6 @@
     "discount": null,
     "adjustments": null
   },
-  "line_items": []
+  "line_items": [],
+  "reviewed_on": "2026-12-01"
 }

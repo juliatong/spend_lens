@@ -1,10 +1,11 @@
 {
   "source": "email",
   "source_ref": "1",
-  "reviewed": false,
+  "reviewed": true,
   "notes": [
     "SYNTHETIC: src/spend_lens/synthetic.py, seed 7; fictional merchant and bank",
-    "TRAP: tax-inclusive; GST is already inside the item prices"
+    "TRAP: tax-inclusive; GST is already inside the item prices",
+    "REVIEW: decisions by a human; values true by construction and checked by tests/test_synthetic.py"
   ],
   "text": [
     "From: Fern & Fold <hello@fernandfold.example>",
@@ -46,5 +47,6 @@
       "quantity": "1",
       "line_total": "12.40"
     }
-  ]
+  ],
+  "reviewed_on": "2026-12-01"
 }
