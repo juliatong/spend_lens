@@ -1,5 +1,7 @@
 """Tests for POST /ingest with FastAPI's TestClient: fake Claude, in-memory database."""
 
+import anthropic
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
@@ -65,3 +67,30 @@ def test_received_at_reaches_claude(api):
 def test_bad_received_at_is_422(api):
     client, _ = api
     assert client.post("/ingest", json={"source": "sms", "text": SMS, "received_at": "yesterday"}).status_code == 422
+
+
+# --- provider failures: 502, not 500, and nothing saved -------------------------
+
+REQUEST = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+
+
+@pytest.mark.parametrize("error", [
+    anthropic.APIConnectionError(request=REQUEST),                       # network down
+    anthropic.RateLimitError("slow down", response=httpx2.Response(429, request=REQUEST), body=None),
+    anthropic.InternalServerError("overloaded", response=httpx2.Response(529, request=REQUEST), body=None),
+], ids=["connection", "rate_limit", "overloaded"])
+def test_provider_failure_is_502_and_saves_nothing(api, error):
+    client, _ = api
+    app.dependency_overrides[get_client] = lambda: FakeClient(error=error)
+    r = client.post("/ingest", json={"source": "sms", "text": SMS})
+    assert r.status_code == 502
+    assert type(error).__name__ in r.json()["detail"]
+    assert client.post("/ingest", json={"source": "sms", "text": SMS}).status_code == 502  # still not saved
+
+
+def test_bad_api_key_says_so(api):
+    client, _ = api
+    expired = anthropic.AuthenticationError("invalid x-api-key", response=httpx2.Response(401, request=REQUEST), body=None)
+    app.dependency_overrides[get_client] = lambda: FakeClient(error=expired)
+    r = client.post("/ingest", json={"source": "sms", "text": SMS})
+    assert r.status_code == 502 and "ANTHROPIC_API_KEY" in r.json()["detail"]

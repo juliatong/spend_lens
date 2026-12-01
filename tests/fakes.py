@@ -30,7 +30,7 @@ SMS_EXTRACTION = make_extraction(
 class FakeClient:
     """Stands in for anthropic.Anthropic(): records each request, returns a canned reply."""
 
-    def __init__(self, parsed=SMS_EXTRACTION, stop_reason="end_turn", model="claude-opus-5-5"):
+    def __init__(self, parsed=SMS_EXTRACTION, stop_reason="end_turn", model="claude-opus-5-5", error=None):
         self.calls = []
         self.sent = None
         reply = SimpleNamespace(
@@ -41,6 +41,8 @@ class FakeClient:
         def parse(**kwargs):
             self.sent = kwargs
             self.calls.append(kwargs)
+            if error:
+                raise error  # e.g. the provider is down
             return reply
 
         self.beta = SimpleNamespace(messages=SimpleNamespace(parse=parse))

@@ -1,5 +1,7 @@
 """The door: POST /ingest. Thin on purpose; all the work happens in pipeline.ingest.
 
+Status codes: 201 new, 200 already saved, 422 bad request, 502 the model or its provider failed.
+
 Run locally:  uv run uvicorn spend_lens.api:app --reload
 """
 
@@ -61,6 +63,14 @@ def ingest_endpoint(
         )
     except ExtractionFailed as e:
         raise HTTPException(status_code=502, detail=f"model reply unusable: {e}") from e
+    except anthropic.AuthenticationError as e:  # before APIError: it is one, but the fix is ours
+        raise HTTPException(status_code=502, detail="model provider rejected our API key: check ANTHROPIC_API_KEY") from e
+    except anthropic.APIError as e:
+        # The provider failed (down, overloaded, rate limit, timeout) after the SDK's own retries.
+        # 502, not 500: our code is fine, a service we depend on isn't. Nothing was saved.
+        request_id = getattr(e, "request_id", None)
+        raise HTTPException(status_code=502, detail=f"model provider failed: {type(e).__name__}"
+                            + (f" (request {request_id})" if request_id else "")) from e
 
     response.status_code = 201 if created else 200
     assert record.id is not None
