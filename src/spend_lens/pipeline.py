@@ -1,15 +1,27 @@
 """The service layer: runs steps 2-6 of /ingest in order. The only file that knows the order.
 
-    hash -> already saved? -> extract (Claude) -> checks -> status -> save
+    ingest:  hash -> already saved? -> extract (Claude) -> judge -> save
+    recheck: saved receipts -> judge again (no Claude, $0) -> update if the verdict changed
 """
 
 import sqlite3
+from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from typing import Any
 
-from spend_lens.checks import Source, decide_status, run_checks
+from spend_lens.checks import CheckResult, Source, Status, decide_status, run_checks
 from spend_lens.extract import DEFAULT_MODEL, extract
-from spend_lens.store import ReceiptRecord, content_hash, get_by_hash, save
+from spend_lens.schema import ExtractionResult
+from spend_lens.store import ReceiptRecord, all_records, content_hash, get_by_hash, save, update_verdict
+
+
+def judge(
+    result: ExtractionResult, raw_text: str, source: Source, ingested_on: date
+) -> tuple[list[CheckResult], Status, list[str]]:
+    """Steps 5-6: checks + status. Pure code, shared by ingest and recheck so they can't drift."""
+    checks = run_checks(result, raw_text, today=ingested_on)
+    status, reasons = decide_status(result, checks, source)
+    return checks, status, reasons
 
 
 def ingest(
@@ -34,8 +46,7 @@ def ingest(
     extraction = extract(raw_text, client=client, model=model)
     result = extraction.result
 
-    checks = run_checks(result, raw_text, today=now.date())
-    status, reasons = decide_status(result, checks, source)
+    checks, status, reasons = judge(result, raw_text, source, now.date())
     currency = result.currency.value
 
     record = ReceiptRecord(
@@ -58,3 +69,28 @@ def ingest(
         ingested_at=now,
     )
     return save(conn, record), True
+
+
+@dataclass(frozen=True)
+class Change:
+    id: int
+    old_status: Status
+    new_status: Status
+    new_reasons: list[str]
+
+
+def recheck(conn: sqlite3.Connection) -> list[Change]:
+    """Re-judge every saved receipt with the current rules. No client parameter: it can't call Claude.
+
+    Uses each receipt's own ingest date, so date_not_future means what it meant then.
+    """
+    changes = []
+    for record in all_records(conn):
+        checks, status, reasons = judge(
+            record.extraction, record.raw_text, record.source, record.ingested_at.date()
+        )
+        if (status, reasons) != (record.status, record.review_reasons):
+            assert record.id is not None
+            update_verdict(conn, record.id, checks, status, reasons)
+            changes.append(Change(record.id, record.status, status, reasons))
+    return changes

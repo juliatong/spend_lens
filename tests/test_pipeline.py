@@ -4,8 +4,8 @@ import pytest
 
 from fakes import MISSING, SMS, SMS_EXTRACTION, FakeClient
 from spend_lens.extract import ExtractionFailed
-from spend_lens.pipeline import ingest
-from spend_lens.store import connect
+from spend_lens.pipeline import ingest, recheck
+from spend_lens.store import connect, list_by_status
 
 NOW = datetime(2026, 12, 7, 9, 1, tzinfo=timezone.utc)
 
@@ -43,3 +43,34 @@ def test_unusable_reply_saves_nothing(conn):
     with pytest.raises(ExtractionFailed):
         ingest(SMS, "sms", conn=conn, client=FakeClient(stop_reason="max_tokens"), now=NOW)
     assert conn.execute("SELECT COUNT(*) FROM receipts").fetchone()[0] == 0
+
+
+# --- recheck ----------------------------------------------------------------
+
+def make_stale(conn, client):
+    """Save a clean SMS, then fake an old rule having flagged it."""
+    record, _ = ingest(SMS, "sms", conn=conn, client=client, now=NOW)
+    with conn:
+        conn.execute("UPDATE receipts SET status = 'needs_review', review_reasons = '[\"old rule\"]'")
+    return record
+
+
+def test_recheck_fixes_stale_verdict_without_claude(conn):
+    client = FakeClient()
+    record = make_stale(conn, client)
+    changes = recheck(conn)
+    assert [(c.id, c.old_status, c.new_status) for c in changes] == [(record.id, "needs_review", "ok")]
+    assert list_by_status(conn, "ok")[0].review_reasons == []
+    assert len(client.calls) == 1  # only the original ingest paid
+
+
+def test_recheck_twice_changes_nothing(conn):
+    make_stale(conn, FakeClient())
+    recheck(conn)
+    assert recheck(conn) == []
+
+
+def test_recheck_keeps_claudes_answer(conn):
+    record = make_stale(conn, FakeClient())
+    recheck(conn)
+    assert list_by_status(conn, "ok")[0].extraction == record.extraction
