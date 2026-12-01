@@ -6,6 +6,7 @@
     "DECIDED: printed zero is '0.00', null means not printed",
     "DECIDED: currency as ISO code (RM -> MYR) so ledger totals don't split",
     "DECIDED: merchant = outlet MCDONALD'S BHP TAMAN MELAWATI(#328), who was paid; GERBANG ALAF is the legal licensee",
+    "DECIDED: merchant without the store number (#328) is the same outlet (accepted)",
     "REVIEW: decisions by a human; values checked by script (printed in text, nulls have no line, sums add up)"
   ],
   "text": [
@@ -55,6 +56,11 @@
     "tip": null,
     "discount": null,
     "adjustments": null
+  },
+  "accept": {
+    "merchant": [
+      "MCDONALD'S BHP TAMAN MELAWATI"
+    ]
   },
   "line_items": [
     {

@@ -5,9 +5,12 @@
     wrong        A2 / C / miss (silent)  D  (caught: a human will look)
 
 A null that matches a null label is D: "honestly unknown" is the right answer.
+Merchant ignores case, punctuation and spacing; anything beyond formatting must be listed by a
+human in the label's "accept" (no fuzzy matching: it would pass a different outlet).
 Line items are matched on (quantity, line_total); names are not scored (OCR names are messy).
 """
 
+import re
 from collections import Counter
 from dataclasses import dataclass
 from decimal import Decimal
@@ -35,12 +38,24 @@ def _number(text: str | None) -> Decimal | None:
     return parse_money(token.group()) if token else None
 
 
+def _words(text: str) -> str:
+    """"MCDONALD'S  TAMAN(#328)" -> "mcdonald s taman 328": case, punctuation and spacing are formatting."""
+    return " ".join(re.sub(r"[^\w]", " ", text.casefold()).split())
+
+
 def _same(field: str, expected: str | None, got: str | None) -> bool:
     if expected is None or got is None:
         return expected is None and got is None
     if field in MONEY_FIELDS:
         return _number(expected) == _number(got)
+    if field == "merchant":
+        return _words(expected) == _words(got)
     return expected.strip().casefold() == got.strip().casefold()
+
+
+def _accepted(label: dict, field: str) -> list[str | None]:
+    """The label's value, plus any alternatives a human accepted as meaning the same ("accept")."""
+    return [label["fields"][field], *label.get("accept", {}).get(field, [])]
 
 
 def _wrong_cell(record: ReceiptRecord, got: str | None, evidence: str | None) -> Cell:
@@ -65,7 +80,7 @@ def score_receipt(label: dict, record: ReceiptRecord) -> list[FieldScore]:
             got = record.amounts.get(name)
         else:
             got = f.value
-        if _same(name, expected, got):
+        if any(_same(name, ok, got) for ok in _accepted(label, name)):
             cell: Cell = "D" if got is None else ("B" if f.issue else "A1")
             scores.append(FieldScore(name, expected, got, True, cell))
         else:

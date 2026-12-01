@@ -93,3 +93,25 @@ def test_money_is_scored_on_the_plain_amount():
     assert cell(score_receipt(LABEL, record), "total") == "A1"
     unfixed = record.model_copy(update={"amounts": record.amounts | {"total": None}})
     assert not next(s for s in score_receipt(LABEL, unfixed) if s.field == "total").correct
+
+
+# --- merchant: formatting ignored, anything else needs a human "accept" ------
+
+def merchant_cell(label_merchant, got, accept=None):
+    label = LABEL | {"fields": LABEL["fields"] | {"merchant": label_merchant}}
+    if accept:
+        label["accept"] = {"merchant": accept}
+    return cell(score_receipt(label, record_for(with_fields(merchant=found(got, "TIONG BAHRU BAKERY")))), "merchant")
+
+
+def test_merchant_ignores_case_punctuation_and_spacing():
+    assert merchant_cell("TIONG BAHRU BAKERY", "Tiong-Bahru  Bakery") == "A1"
+
+
+def test_merchant_store_number_is_wrong_unless_accepted():
+    assert merchant_cell("TIONG BAHRU BAKERY(#12)", "TIONG BAHRU BAKERY") != "A1"
+    assert merchant_cell("TIONG BAHRU BAKERY(#12)", "TIONG BAHRU BAKERY", accept=["TIONG BAHRU BAKERY"]) == "A1"
+
+
+def test_merchant_different_outlet_is_wrong():
+    assert merchant_cell("TIONG BAHRU BAKERY", "TIONG BAHRU BAKERY SAFRA") != "A1"

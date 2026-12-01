@@ -1,7 +1,7 @@
 # Labels (answer sheets)
 
 One JSON file per receipt: the correct extraction, checked by a human (`"reviewed": true`).
-Drafts come from `scripts/draft_cord_labels.py`; only reviewed labels count when scoring.
+Drafts come from `scripts/draft_labels.py`; only reviewed labels count when scoring.
 
 ## Sources
 
@@ -14,3 +14,13 @@ Drafts come from `scripts/draft_cord_labels.py`; only reviewed labels count when
   **Licence unclear:** the original is distributed for research use, and the Hugging Face
   copy states no licence. Included here for non-commercial evaluation only; will be removed
   on request. Rows 0-7 are skipped because they carry a private person's name.
+
+## Accepted alternatives
+
+The scorer ignores case, punctuation and spacing in merchant names. Any other difference
+counts as wrong, unless a human lists the alternative under `accept` with a `DECIDED` note:
+
+    "accept": {"merchant": ["MCDONALD'S BHP TAMAN MELAWATI"]}
+
+No fuzzy matching: "Taman Desa" vs "Taman Melawati" is a different outlet, and a lenient
+grader would hide that.
