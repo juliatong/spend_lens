@@ -10,7 +10,7 @@ import anthropic
 
 from spend_lens.schema import ExtractionResult
 
-PROMPT_VERSION = "ingest-v4"  # v2: currency as ISO code. v3: fees, merchant, refunds. v4: merchant name
+PROMPT_VERSION = "ingest-v5"  # v2: currency ISO. v3: fees, merchant, refunds. v4: merchant name. v5: date format
 DEFAULT_MODEL = "claude-opus-5-5"
 
 # Server-side refusal fallbacks: on a policy decline, the API re-runs the request on
@@ -28,6 +28,8 @@ Rules:
 - Printed but unreadable: value=null, issue="illegible".
 - Could mean two things (e.g. 03/04/26): give your best reading and set issue="ambiguous".
 - Never guess. A null with an honest issue is a correct answer; a guessed value is a wrong one.
+- date: value is always YYYY-MM-DD, never copied as printed. If the printed date is ambiguous or has no year
+  (e.g. 12/03), still write your best reading as YYYY-MM-DD and set issue="ambiguous".
 - Money: decimal string without thousand separators. line_total is the total for the line, not the unit price.
 - Rounding lines (e.g. "ROUNDING -45") go in adjustments.
 - Shipping, delivery and similar fees go in service_charge, not adjustments.
