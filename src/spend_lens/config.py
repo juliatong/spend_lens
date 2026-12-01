@@ -13,3 +13,8 @@ load_dotenv()  # loads .env from the project folder; keep ANTHROPIC_API_KEY ther
 def db_path() -> str:
     """SQLite file for receipts. Default: spendlens.db in the folder the server starts from."""
     return os.environ.get("SPENDLENS_DB", "spendlens.db")
+
+
+def labels_dir() -> str:
+    """Answer sheets to score against. Default: the tuned set. evals/heldout is for measuring only."""
+    return os.environ.get("SPENDLENS_LABELS", "evals/labels")

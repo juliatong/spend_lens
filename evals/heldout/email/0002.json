@@ -1,0 +1,43 @@
+{
+  "source": "email",
+  "source_ref": "2",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 8; fictional merchant and bank",
+    "TRAP: billing period ends after the invoice date; date = invoice date",
+    "DECIDED (earlier): printed zero tax is '0.00'",
+    "REPEAT: same values as the tuned set (fixed template price); not new evidence for held-out",
+    "REVIEW: held-out set, measure only, never tune on it; decisions as the tuned set"
+  ],
+  "text": [
+    "From: Brightwire <billing@brightwire.example>",
+    "Subject: Invoice INV-73884",
+    "Date: 30 Oct 2026",
+    "",
+    "Billing period: 30 Oct 2026 - 28 Nov 2026",
+    "",
+    "1 x Brightwire Pro monthly plan US$ 12.00",
+    "Tax                            US$ 0.00",
+    "Amount paid                    US$ 12.00"
+  ],
+  "fields": {
+    "merchant": "Brightwire",
+    "date": "2026-10-30",
+    "currency": "USD",
+    "total": "12.00",
+    "subtotal": null,
+    "tax": "0.00",
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Brightwire Pro monthly plan",
+      "quantity": "1",
+      "line_total": "12.00"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

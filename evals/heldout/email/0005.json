@@ -1,0 +1,53 @@
+{
+  "source": "email",
+  "source_ref": "5",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 8; fictional merchant and bank",
+    "TRAP: forwarded; the top Date is the forward, not the purchase",
+    "TRAP: pack size in the item name (e.g. 'Eggs x10'); quantity is the printed 'N x' prefix",
+    "REVIEW: held-out set, measure only, never tune on it; decisions as the tuned set"
+  ],
+  "text": [
+    "From: me@example.com",
+    "Date: 18 Nov 2026",
+    "Subject: Fwd: Your Tidewater Outdoor receipt",
+    "",
+    "For the expense claim.",
+    "",
+    "---------- Forwarded message ---------",
+    "From: Tidewater Outdoor <receipts@tidewater.example>",
+    "Subject: Your Tidewater Outdoor receipt",
+    "Date: 16 Nov 2026",
+    "",
+    "1 x Trail Socks x2             S$ 22.00",
+    "1 x Dry Bag 20L                S$ 34.00",
+    "",
+    "Total                          S$ 56.00"
+  ],
+  "fields": {
+    "merchant": "Tidewater Outdoor",
+    "date": "2026-11-16",
+    "currency": "SGD",
+    "total": "56.00",
+    "subtotal": null,
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Trail Socks x2",
+      "quantity": "1",
+      "line_total": "22.00"
+    },
+    {
+      "name": "Dry Bag 20L",
+      "quantity": "1",
+      "line_total": "34.00"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

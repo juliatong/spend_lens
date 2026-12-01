@@ -1,0 +1,28 @@
+{
+  "source": "sms",
+  "source_ref": "3",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 8; fictional merchant and bank",
+    "TRAP: a refund, not a purchase",
+    "DECIDED: refund total is negative: a refund lowers spending",
+    "REVIEW: held-out set, measure only, never tune on it; decisions as the tuned set"
+  ],
+  "text": [
+    "Harbour Bank: Refund of SGD 28.00 from FERN&FOLD credited to card x1234 on 10 Oct 2026."
+  ],
+  "fields": {
+    "merchant": "FERN&FOLD",
+    "date": "2026-10-10",
+    "currency": "SGD",
+    "total": "-28.00",
+    "subtotal": null,
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [],
+  "reviewed_on": "2026-12-01"
+}

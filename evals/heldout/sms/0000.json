@@ -1,0 +1,28 @@
+{
+  "source": "sms",
+  "source_ref": "0",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 8; fictional merchant and bank",
+    "TRAP: available balance next to the amount; total is the charge",
+    "REVIEW: held-out set, measure only, never tune on it; decisions as the tuned set"
+  ],
+  "text": [
+    "Harbour Bank: Card x1234 charged SGD 43.90 at KOPILANE*SG on 15 Oct 2026. Avail bal SGD 1,207.66. Not you? Call the number on your card."
+  ],
+  "fields": {
+    "merchant": "KOPILANE*SG",
+    "date": "2026-10-15",
+    "currency": "SGD",
+    "total": "43.90",
+    "subtotal": null,
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [],
+  "same_purchase": "email/0",
+  "reviewed_on": "2026-12-01"
+}

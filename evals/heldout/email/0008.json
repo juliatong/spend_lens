@@ -1,0 +1,53 @@
+{
+  "source": "email",
+  "source_ref": "8",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 8; fictional merchant and bank",
+    "TRAP: platform and restaurant both named; delivery fee and tip",
+    "DECIDED: merchant = the platform that charged the card (MakanGo)",
+    "DECIDED: shipping/delivery fee goes in service_charge (a fee for a service)",
+    "TRAP: pack size in the item name (e.g. 'Eggs x10'); quantity is the printed 'N x' prefix",
+    "REVIEW: held-out set, measure only, never tune on it; decisions as the tuned set"
+  ],
+  "text": [
+    "From: MakanGo <receipts@makango.example>",
+    "Subject: Your MakanGo order from Satay Junction",
+    "Date: 04 Nov 2026",
+    "",
+    "Order from Satay Junction",
+    "",
+    "1 x Chicken Satay x10          S$ 12.00",
+    "1 x Mutton Satay x10           S$ 14.00",
+    "",
+    "Subtotal                       S$ 26.00",
+    "Delivery fee                   S$ 4.20",
+    "Rider tip                      S$ 2.00",
+    "Total charged                  S$ 32.20"
+  ],
+  "fields": {
+    "merchant": "MakanGo",
+    "date": "2026-11-04",
+    "currency": "SGD",
+    "total": "32.20",
+    "subtotal": "26.00",
+    "tax": null,
+    "service_charge": "4.20",
+    "tip": "2.00",
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Chicken Satay x10",
+      "quantity": "1",
+      "line_total": "12.00"
+    },
+    {
+      "name": "Mutton Satay x10",
+      "quantity": "1",
+      "line_total": "14.00"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

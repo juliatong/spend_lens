@@ -74,6 +74,9 @@ def _sum(items: list[Item]) -> Decimal:
     return sum((q * price for q, _, price in items), Decimal(0))
 
 
+PACK_NOTE = "TRAP: pack size in the item name (e.g. 'Eggs x10'); quantity is the printed 'N x' prefix"
+
+
 def _labels(items: list[Item]) -> list[dict]:
     return [{"name": name, "quantity": str(q), "line_total": _plain(q * price)} for q, name, price in items]
 
@@ -90,7 +93,7 @@ def _header(sender: str, subject: str, d: date) -> list[str]:
     return [f"From: {sender}", f"Subject: {subject}", f"Date: {_long(d)}", ""]
 
 
-SHIPPING_NOTE = "CHECK: schema has no shipping/delivery field; placed in service_charge (other option: adjustments)"
+SHIPPING_NOTE = "DECIDED: shipping/delivery fee goes in service_charge (a fee for a service)"
 
 
 # --- 10 emails ----------------------------------------------------------------
@@ -169,7 +172,7 @@ def pantry_hill(rng: random.Random) -> Synthetic:
                      _answer(merchant="Pantry Hill", date=d.isoformat(), currency="SGD", total=_plain(total)),
                      _labels(items),
                      ["TRAP: gift card pays part of the order",
-                      "CHECK: gift card is a payment, not a discount (as decided for cord/0005), so total = order total"])
+                      "DECIDED: gift card is a payment, not a discount (as cord/0005), so total = order total"])
 
 
 def tidewater(rng: random.Random) -> Synthetic:
@@ -230,7 +233,7 @@ def makango(rng: random.Random) -> Synthetic:
                              subtotal=_plain(subtotal), service_charge=_plain(delivery), tip=_plain(tip)),
                      _labels(items),
                      ["TRAP: platform and restaurant both named; delivery fee and tip",
-                      "CHECK: merchant = MakanGo, the platform that charged the card (other option: Satay Junction)",
+                      "DECIDED: merchant = the platform that charged the card (MakanGo)",
                       SHIPPING_NOTE])
 
 
@@ -296,18 +299,18 @@ def make_sms(rng: random.Random, emails: list[Synthetic]) -> list[Synthetic]:
         _sms(f"Harbour Bank: SGD {_sg(small)} spent on card x1234 at SAMBAL HOUSE on {no_year:%d/%m} 13:05.",
              "SAMBAL HOUSE", no_year, "SGD", _plain(small),
              ["TRAP: no year, and dd/mm or mm/dd can't be told apart",
-              "CHECK: label is the true date; a best reading must be flagged ambiguous"]),
+              "DECIDED: label is the true date (day-first); the right answer is a best reading flagged ambiguous"]),
         _sms(f"Harbour Bank: Card x1234 charged USD 12.00 (SGD {_sg(_cents(12 * rate))}) at BRIGHTWIRE.EXAMPLE "
              f"on {_long(bought(bright))}. Foreign transaction fees may apply.",
              "BRIGHTWIRE.EXAMPLE", bought(bright), "USD", "12.00",
              ["TRAP: two currencies",
-              "CHECK: total = USD 12.00, the transaction currency, matching the invoice (other option: SGD amount)"],
+              "DECIDED: total = USD 12.00, the transaction currency, matching the invoice"],
              "email/2"),
         _sms(f"Harbour Bank: Refund of SGD {_sg(refund_item)} from FERN&FOLD credited to card x1234 "
              f"on {_long(refunded)}.",
              "FERN&FOLD", refunded, "SGD", _plain(-refund_item),
              ["TRAP: a refund, not a purchase",
-              "CHECK: schema has no refund rule; label uses a negative total (other option: positive + note)"]),
+              "DECIDED: refund total is negative: a refund lowers spending"]),
         _sms(f"Harbour Bank: Card x5678 charged SGD {_sg(charged)} at PANTRYHILL on {_long(bought(pantry))}. "
              f"Avail bal SGD {_balance(rng)}.",
              "PANTRYHILL", bought(pantry), "SGD", _plain(charged),
@@ -319,4 +322,7 @@ def make_sms(rng: random.Random, emails: list[Synthetic]) -> list[Synthetic]:
 def generate(seed: int = SEED) -> list[Synthetic]:
     rng = random.Random(seed)
     emails = [make(rng) for make in EMAILS]
+    for email in emails:
+        if any(" x" in item["name"] for item in email.line_items):
+            email.notes.append(PACK_NOTE)
     return emails + make_sms(rng, emails)

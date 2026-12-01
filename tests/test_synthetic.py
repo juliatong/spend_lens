@@ -8,20 +8,26 @@ import pytest
 from spend_lens.checks import NUMBER, parse_money
 from spend_lens.synthetic import LAST_DAY, MONEY_KEYS, generate
 
-RECEIPTS = generate()
+SEEDS = (7, 8)  # 7: tuned set, 8: held-out set
+RECEIPTS = [r for seed in SEEDS for r in generate(seed)]
 
 
 def name(r):
-    return f"{r.source}:{r.fields['merchant']}"
+    return f"{r.source}:{r.fields['merchant']}:{r.fields['total']}"
 
 
 def test_same_seed_same_receipts():
-    assert generate() == RECEIPTS
+    assert generate(7) + generate(8) == RECEIPTS
 
 
-def test_ten_emails_five_sms():
-    assert [r.source for r in RECEIPTS].count("email") == 10
-    assert [r.source for r in RECEIPTS].count("sms") == 5
+def test_different_seed_different_values():
+    assert [r.fields for r in generate(7)] != [r.fields for r in generate(8)]
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_ten_emails_five_sms(seed):
+    assert [r.source for r in generate(seed)].count("email") == 10
+    assert [r.source for r in generate(seed)].count("sms") == 5
 
 
 @pytest.mark.parametrize("r", RECEIPTS, ids=name)
@@ -50,8 +56,9 @@ def test_merchant_is_printed_and_date_is_past(r):
     assert date.fromisoformat(r.fields["date"]) <= LAST_DAY
 
 
-def test_linked_sms_point_at_real_emails():
-    emails = [r for r in RECEIPTS if r.source == "email"]
-    for sms in (r for r in RECEIPTS if r.same_purchase):
+@pytest.mark.parametrize("seed", SEEDS)
+def test_linked_sms_point_at_real_emails(seed):
+    emails = [r for r in generate(seed) if r.source == "email"]
+    for sms in (r for r in generate(seed) if r.same_purchase):
         source, index = sms.same_purchase.split("/")
         assert source == "email" and emails[int(index)].fields["date"] == sms.fields["date"]

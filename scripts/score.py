@@ -14,7 +14,7 @@ from spend_lens.checks import MONEY_FIELDS
 from spend_lens.scoring import SILENT, score_receipt, summarize
 from spend_lens.store import all_records, connect
 
-LABELS = Path("evals/labels")
+LABELS = Path(config.labels_dir())  # SPENDLENS_LABELS=evals/heldout for the held-out set
 
 if __name__ == "__main__":
     records = {(r.source, r.source_ref): r for r in all_records(connect(config.db_path()))}

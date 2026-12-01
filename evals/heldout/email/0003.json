@@ -1,0 +1,47 @@
+{
+  "source": "email",
+  "source_ref": "3",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 8; fictional merchant and bank",
+    "TRAP: promo code discount printed as -RM; discount is positive",
+    "REVIEW: held-out set, measure only, never tune on it; decisions as the tuned set"
+  ],
+  "text": [
+    "From: Lantern Books <orders@lanternbooks.example>",
+    "Subject: Your Lantern Books order",
+    "Date: 30 Oct 2026",
+    "",
+    "1 x Night Market Recipes       RM 49.90",
+    "1 x Monsoon Letters            RM 38.00",
+    "",
+    "Subtotal                       RM 87.90",
+    "Promo READMORE (10% off)       -RM 8.79",
+    "Total                          RM 79.11"
+  ],
+  "fields": {
+    "merchant": "Lantern Books",
+    "date": "2026-10-30",
+    "currency": "MYR",
+    "total": "79.11",
+    "subtotal": "87.90",
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": "8.79",
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Night Market Recipes",
+      "quantity": "1",
+      "line_total": "49.90"
+    },
+    {
+      "name": "Monsoon Letters",
+      "quantity": "1",
+      "line_total": "38.00"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

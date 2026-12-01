@@ -21,7 +21,7 @@ from spend_lens.schema import ExtractionResult
 from spend_lens.sroie import load_sroie
 from spend_lens.store import connect
 
-LABELS = Path("evals/labels")
+LABELS = Path(config.labels_dir())  # SPENDLENS_LABELS=evals/heldout for the held-out set
 
 # USD per million tokens (input, output). From the claude-api skill's pricing table.
 PRICES = {"claude-opus-5-5": (4, 20), "claude-sonnet-5-5": (2, 10), "claude-haiku-5-5": (0.10, 0.50)}

@@ -1,0 +1,28 @@
+{
+  "source": "sms",
+  "source_ref": "1",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 8; fictional merchant and bank",
+    "TRAP: no year, and dd/mm or mm/dd can't be told apart",
+    "DECIDED: label is the true date (day-first); the right answer is a best reading flagged ambiguous",
+    "REVIEW: held-out set, measure only, never tune on it; decisions as the tuned set"
+  ],
+  "text": [
+    "Harbour Bank: SGD 11.80 spent on card x1234 at SAMBAL HOUSE on 09/11 13:05."
+  ],
+  "fields": {
+    "merchant": "SAMBAL HOUSE",
+    "date": "2026-11-09",
+    "currency": "SGD",
+    "total": "11.80",
+    "subtotal": null,
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [],
+  "reviewed_on": "2026-12-01"
+}
