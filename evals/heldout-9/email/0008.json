@@ -1,0 +1,53 @@
+{
+  "source": "email",
+  "source_ref": "8",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 9; fictional merchant and bank",
+    "TRAP: platform and restaurant both named; delivery fee and tip",
+    "DECIDED: merchant = the platform that charged the card (MakanGo)",
+    "DECIDED: shipping/delivery fee goes in service_charge (a fee for a service)",
+    "TRAP: pack size in the item name (e.g. 'Eggs x10'); quantity is the printed 'N x' prefix",
+    "REVIEW: held-out set, measure only; decisions as the tuned set; reviewed by Claude at the user's request"
+  ],
+  "text": [
+    "From: MakanGo <receipts@makango.example>",
+    "Subject: Your MakanGo order from Satay Junction",
+    "Date: 02 Oct 2026",
+    "",
+    "Order from Satay Junction",
+    "",
+    "1 x Mutton Satay x10           S$ 14.00",
+    "1 x Peanut Sauce Extra         S$ 1.50",
+    "",
+    "Subtotal                       S$ 15.50",
+    "Delivery fee                   S$ 2.90",
+    "Rider tip                      S$ 2.00",
+    "Total charged                  S$ 20.40"
+  ],
+  "fields": {
+    "merchant": "MakanGo",
+    "date": "2026-10-02",
+    "currency": "SGD",
+    "total": "20.40",
+    "subtotal": "15.50",
+    "tax": null,
+    "service_charge": "2.90",
+    "tip": "2.00",
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Mutton Satay x10",
+      "quantity": "1",
+      "line_total": "14.00"
+    },
+    {
+      "name": "Peanut Sauce Extra",
+      "quantity": "1",
+      "line_total": "1.50"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

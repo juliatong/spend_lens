@@ -1,0 +1,61 @@
+{
+  "source": "email",
+  "source_ref": "4",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 9; fictional merchant and bank",
+    "TRAP: gift card pays part of the order",
+    "DECIDED: gift card is a payment, not a discount (as cord/0005), so total = order total",
+    "TRAP: pack size in the item name (e.g. 'Eggs x10'); quantity is the printed 'N x' prefix",
+    "REVIEW: held-out set, measure only; decisions as the tuned set; reviewed by Claude at the user's request"
+  ],
+  "text": [
+    "From: Pantry Hill <receipts@pantryhill.example>",
+    "Subject: Your Pantry Hill order",
+    "Date: 11 Oct 2026",
+    "",
+    "1 x Sourdough Loaf             S$ 7.50",
+    "1 x Free-range Eggs x10        S$ 5.90",
+    "1 x Avocado x3                 S$ 6.40",
+    "1 x Salmon Fillet 300g         S$ 13.80",
+    "",
+    "Order total                    S$ 33.60",
+    "Gift card                      -S$ 20.00",
+    "Charged to Mastercard x5678    S$ 13.60"
+  ],
+  "fields": {
+    "merchant": "Pantry Hill",
+    "date": "2026-10-11",
+    "currency": "SGD",
+    "total": "33.60",
+    "subtotal": null,
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Sourdough Loaf",
+      "quantity": "1",
+      "line_total": "7.50"
+    },
+    {
+      "name": "Free-range Eggs x10",
+      "quantity": "1",
+      "line_total": "5.90"
+    },
+    {
+      "name": "Avocado x3",
+      "quantity": "1",
+      "line_total": "6.40"
+    },
+    {
+      "name": "Salmon Fillet 300g",
+      "quantity": "1",
+      "line_total": "13.80"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

@@ -1,0 +1,52 @@
+{
+  "source": "email",
+  "source_ref": "1",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 9; fictional merchant and bank",
+    "TRAP: tax-inclusive; GST is already inside the item prices",
+    "REVIEW: held-out set, measure only; decisions as the tuned set; reviewed by Claude at the user's request"
+  ],
+  "text": [
+    "From: Fern & Fold <hello@fernandfold.example>",
+    "Subject: Your Fern & Fold receipt",
+    "Date: 22 Oct 2026",
+    "",
+    "1 x Fountain Ink 50ml          S$ 12.40",
+    "1 x Linen Pencil Case          S$ 14.00",
+    "1 x Washi Tape Set             S$ 9.50",
+    "",
+    "Total (incl. GST)              S$ 35.90",
+    "GST 9% included                S$ 2.96"
+  ],
+  "fields": {
+    "merchant": "Fern & Fold",
+    "date": "2026-10-22",
+    "currency": "SGD",
+    "total": "35.90",
+    "subtotal": null,
+    "tax": "2.96",
+    "service_charge": null,
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Fountain Ink 50ml",
+      "quantity": "1",
+      "line_total": "12.40"
+    },
+    {
+      "name": "Linen Pencil Case",
+      "quantity": "1",
+      "line_total": "14.00"
+    },
+    {
+      "name": "Washi Tape Set",
+      "quantity": "1",
+      "line_total": "9.50"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

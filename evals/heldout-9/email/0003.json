@@ -1,0 +1,47 @@
+{
+  "source": "email",
+  "source_ref": "3",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 9; fictional merchant and bank",
+    "TRAP: promo code discount printed as -RM; discount is positive",
+    "REVIEW: held-out set, measure only; decisions as the tuned set; reviewed by Claude at the user's request"
+  ],
+  "text": [
+    "From: Lantern Books <orders@lanternbooks.example>",
+    "Subject: Your Lantern Books order",
+    "Date: 11 Oct 2026",
+    "",
+    "1 x Night Market Recipes       RM 49.90",
+    "1 x A Short History of Tin     RM 55.50",
+    "",
+    "Subtotal                       RM 105.40",
+    "Promo READMORE (10% off)       -RM 10.54",
+    "Total                          RM 94.86"
+  ],
+  "fields": {
+    "merchant": "Lantern Books",
+    "date": "2026-10-11",
+    "currency": "MYR",
+    "total": "94.86",
+    "subtotal": "105.40",
+    "tax": null,
+    "service_charge": null,
+    "tip": null,
+    "discount": "10.54",
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Night Market Recipes",
+      "quantity": "1",
+      "line_total": "49.90"
+    },
+    {
+      "name": "A Short History of Tin",
+      "quantity": "1",
+      "line_total": "55.50"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

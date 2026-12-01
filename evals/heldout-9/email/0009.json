@@ -1,0 +1,43 @@
+{
+  "source": "email",
+  "source_ref": "9",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/synthetic.py, seed 9; fictional merchant and bank",
+    "TRAP: thousands dots (Rp 1.343.100); three dates, invoice date is the purchase date",
+    "REVIEW: held-out set, measure only; decisions as the tuned set; reviewed by Claude at the user's request"
+  ],
+  "text": [
+    "From: Kayu Manis Guesthouse <stay@kayumanis.example>",
+    "Subject: Invoice for your stay",
+    "Date: 18 Nov 2026",
+    "",
+    "Invoice date: 18 Nov 2026",
+    "Check-in: 16 Nov 2026   Check-out: 18 Nov 2026",
+    "",
+    "2 x Deluxe Room @ Rp 450.000   Rp 900.000",
+    "Service 10%                    Rp 90.000",
+    "Tax 11%                        Rp 108.900",
+    "Total                          Rp 1.098.900"
+  ],
+  "fields": {
+    "merchant": "Kayu Manis Guesthouse",
+    "date": "2026-11-18",
+    "currency": "IDR",
+    "total": "1098900",
+    "subtotal": null,
+    "tax": "108900",
+    "service_charge": "90000",
+    "tip": null,
+    "discount": null,
+    "adjustments": null
+  },
+  "line_items": [
+    {
+      "name": "Deluxe Room",
+      "quantity": "2",
+      "line_total": "900000"
+    }
+  ],
+  "reviewed_on": "2026-12-01"
+}

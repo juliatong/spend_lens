@@ -8,7 +8,7 @@ import pytest
 from spend_lens.checks import NUMBER, parse_money
 from spend_lens.synthetic import LAST_DAY, MONEY_KEYS, generate
 
-SEEDS = (7, 8)  # 7: tuned set, 8: held-out set
+SEEDS = (7, 8, 9)  # 7: tuned set, 8 and 9: held-out sets
 RECEIPTS = [r for seed in SEEDS for r in generate(seed)]
 
 
@@ -17,7 +17,7 @@ def name(r):
 
 
 def test_same_seed_same_receipts():
-    assert generate(7) + generate(8) == RECEIPTS
+    assert [r for seed in SEEDS for r in generate(seed)] == RECEIPTS
 
 
 def test_different_seed_different_values():
