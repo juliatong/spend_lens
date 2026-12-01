@@ -191,8 +191,26 @@ def test_date_in_future_fails():
     assert not date_not_future(make(date=found("2027-01-02", "02/01/27")), RAW, today=TODAY).passed
 
 
-def test_date_not_iso_fails():
-    assert not date_not_future(make(date=found("28 Nov 2026", "28 Nov")), RAW, today=TODAY).passed
+def test_date_not_iso_is_left_to_date_is_iso():
+    assert date_not_future(make(date=found("28 Nov 2026", "28 Nov")), RAW, today=TODAY).skipped
+
+
+from spend_lens.checks import date_is_iso  # noqa: E402
+
+
+@pytest.mark.parametrize("value, ok", [
+    ("2026-11-05", True),
+    ("05/11", False),        # seen live: sms/1, prompt v2
+    ("28 Nov 2026", False),
+    ("20261105", False),     # Python's fromisoformat accepts this; the schema doesn't
+    ("2026-02-30", False),   # right shape, impossible date
+])
+def test_date_is_iso(value, ok):
+    assert date_is_iso(make(date=found(value, "x")), RAW).passed is ok
+
+
+def test_date_is_iso_skips_when_no_date():
+    assert date_is_iso(make(), RAW).skipped
 
 
 def test_date_missing_is_skipped():

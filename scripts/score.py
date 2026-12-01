@@ -6,6 +6,7 @@ Week 1 target: >= 95% of fields correct, 0 silent errors (A2 / C / miss).
 """
 
 import json
+from collections import Counter
 from pathlib import Path
 
 from spend_lens import config
@@ -50,3 +51,5 @@ if __name__ == "__main__":
     print(f"false alarms (B) {t.cells['B']}")
     print(f"safety net fixed Claude's currency {len(raw_fixed)}x  {raw_fixed}  (prompt works when 0)")
     print(f"safety net fixed Claude's money    {len(money_fixed)}x  {money_fixed}  (prompt works when 0)")
+    flagged = Counter(c.name for r in records.values() for c in r.checks if not c.passed)
+    print(f"checks that flagged Claude          {dict(sorted(flagged.items()))}  (prompt works when empty)")

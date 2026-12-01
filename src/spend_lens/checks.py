@@ -174,15 +174,37 @@ def sum_matches_total(result: ExtractionResult, raw_text: str) -> CheckResult:
                        detail=f"items {items} + extras = {with_tax}, but total is {total} (off by {diff})")
 
 
+ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _iso_date(value: str) -> date | None:
+    """'2026-11-05' -> date. None for '05/11', '20261105' or '2026-02-30'."""
+    if not ISO_DATE.fullmatch(value):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None  # right shape, impossible date
+
+
+def date_is_iso(result: ExtractionResult, raw_text: str) -> CheckResult:
+    """The date must be a real YYYY-MM-DD. A flag, not a fix: '05/11' could be 5 Nov or 11 May."""
+    name = "date_is_iso"
+    if result.date.value is None:
+        return _skip(name, "no date")
+    if _iso_date(result.date.value) is None:
+        return CheckResult(name, passed=False, detail=f"date {result.date.value!r} is not a real YYYY-MM-DD")
+    return CheckResult(name, passed=True)
+
+
 def date_not_future(result: ExtractionResult, raw_text: str, today: date | None = None) -> CheckResult:
     """The purchase date can't be after today. `today` is injectable so tests are repeatable."""
     name = "date_not_future"
     if result.date.value is None:
         return _skip(name, "no date")
-    try:
-        purchased = date.fromisoformat(result.date.value)
-    except ValueError:
-        return CheckResult(name, passed=False, detail=f"date {result.date.value!r} is not YYYY-MM-DD")
+    purchased = _iso_date(result.date.value)
+    if purchased is None:
+        return _skip(name, "date not readable (date_is_iso reports it)")
     today = today or date.today()
     if purchased > today:
         return CheckResult(name, passed=False, detail=f"date {purchased} is after today ({today})")
@@ -234,8 +256,8 @@ def plain_amounts(result: ExtractionResult) -> dict[str, str | None]:
 
 # --- running all checks and deciding status -------------------------------
 
-ALL_CHECKS = [wrapper_rules, evidence_in_text, evidence_matches_value, sum_matches_total, date_not_future,
-              currency_is_known]
+ALL_CHECKS = [wrapper_rules, evidence_in_text, evidence_matches_value, sum_matches_total, date_is_iso,
+              date_not_future, currency_is_known]
 
 Source = Literal["cord", "sroie", "email", "sms", "manual"]
 REQUIRED: dict[str, tuple[str, ...]] = {
