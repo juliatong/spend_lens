@@ -53,3 +53,15 @@ def test_unusable_model_reply_is_502(api):
     r = client.post("/ingest", json={"source": "sms", "text": SMS})
     assert r.status_code == 502
     assert "refusal" in r.json()["detail"]
+
+
+def test_received_at_reaches_claude(api):
+    client, fake = api
+    r = client.post("/ingest", json={"source": "sms", "text": SMS, "received_at": "2026-11-28T09:00:00Z"})
+    assert r.status_code == 201
+    assert "<received>2026-11-28</received>" in fake.sent["messages"][0]["content"]
+
+
+def test_bad_received_at_is_422(api):
+    client, _ = api
+    assert client.post("/ingest", json={"source": "sms", "text": SMS, "received_at": "yesterday"}).status_code == 422

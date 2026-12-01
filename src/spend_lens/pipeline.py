@@ -19,6 +19,9 @@ from spend_lens.schema import ExtractionResult
 from spend_lens.store import ReceiptRecord, all_records, content_hash, get_by_hash, save, update_derived
 
 
+RECEIVED_SOURCES = ("sms", "email")
+
+
 @dataclass(frozen=True)
 class Derived:
     checks: list[CheckResult]
@@ -44,6 +47,7 @@ def ingest(
     model: str = DEFAULT_MODEL,
     source_ref: str | None = None,
     now: datetime | None = None,
+    received_at: datetime | None = None,
 ) -> tuple[ReceiptRecord, bool]:
     """Returns (record, created). created=False means this text was already saved.
 
@@ -54,7 +58,10 @@ def ingest(
         return existing, False  # cost saving: don't pay Claude twice for the same text
 
     now = now or datetime.now(timezone.utc)
-    extraction = extract(raw_text, client=client, model=model)
+    # Only messages arrive at a time close to the purchase. A scan's upload time says nothing about it,
+    # and Claude might copy it in as the purchase date.
+    received_on = received_at.date() if received_at and source in RECEIVED_SOURCES else None
+    extraction = extract(raw_text, client=client, model=model, received_on=received_on)
     result = extraction.result
 
     derived = derive(result, raw_text, source, now.date())
@@ -77,6 +84,7 @@ def ingest(
         input_tokens=extraction.input_tokens,
         output_tokens=extraction.output_tokens,
         request_id=extraction.request_id,
+        received_at=received_at,
         ingested_at=now,
     )
     return save(conn, record), True

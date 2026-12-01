@@ -1,5 +1,6 @@
 """Tests for extract() with a fake client: no network, no API key, no cost."""
 
+from datetime import date
 from types import SimpleNamespace
 
 import pytest
@@ -73,3 +74,12 @@ def test_unparsed_reply_is_rejected():
 def test_retry_note_goes_after_the_source():
     msg = build_user_message("TOTAL 10.90", retry_note="Re-read the totals and quote each line.")
     assert msg.endswith("</source>\n\nRe-read the totals and quote each line.")
+
+
+def test_received_date_goes_before_the_source():
+    msg = build_user_message("on 05/11 13:05", received_on=date(2026, 11, 5))
+    assert msg.startswith("<received>2026-11-05</received>\n<source>")
+
+
+def test_no_received_date_no_tag():
+    assert "<received>" not in build_user_message("TOTAL 10.90")

@@ -4,6 +4,7 @@ Run locally:  uv run uvicorn spend_lens.api:app --reload
 """
 
 from collections.abc import Iterator
+from datetime import datetime
 
 import anthropic
 from fastapi import Depends, FastAPI, HTTPException, Response
@@ -35,6 +36,7 @@ class IngestRequest(BaseModel):
     source: Source
     text: str = Field(min_length=1)
     source_ref: str | None = None
+    received_at: datetime | None = None  # when the SMS/email arrived, if the sender knows
 
 
 class IngestResponse(BaseModel):
@@ -54,7 +56,8 @@ def ingest_endpoint(
 ) -> IngestResponse:
     try:
         record, created = ingest(
-            request.text, request.source, conn=conn, client=client, source_ref=request.source_ref
+            request.text, request.source, conn=conn, client=client, source_ref=request.source_ref,
+            received_at=request.received_at,
         )
     except ExtractionFailed as e:
         raise HTTPException(status_code=502, detail=f"model reply unusable: {e}") from e

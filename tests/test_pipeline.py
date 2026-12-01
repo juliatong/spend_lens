@@ -125,3 +125,26 @@ def test_recheck_backfills_amounts_for_free(conn):
     assert [c.amounts_changed for c in changes] == [["total"]]
     assert list_by_status(conn, "ok")[0].amounts["total"] == "6.50"
     assert len(client.calls) == 1
+
+
+# --- received date: only messages pass it to Claude ---------------------------
+
+RECEIVED = datetime(2026, 11, 28, 9, 0, tzinfo=timezone.utc)
+
+
+def sent_text(client):
+    return client.sent["messages"][0]["content"]
+
+
+def test_sms_sends_received_date_and_stores_it(conn):
+    client = FakeClient()
+    record, _ = ingest(SMS, "sms", conn=conn, client=client, now=NOW, received_at=RECEIVED)
+    assert "<received>2026-11-28</received>" in sent_text(client)
+    assert record.received_at == RECEIVED
+
+
+def test_scan_never_sends_received_date(conn):
+    client = FakeClient()
+    record, _ = ingest(SMS, "cord", conn=conn, client=client, now=NOW, received_at=RECEIVED)
+    assert "<received>" not in sent_text(client)  # an upload time is not a purchase date
+    assert record.received_at == RECEIVED  # still kept, as provenance

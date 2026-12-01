@@ -4,6 +4,7 @@ The client is a parameter so tests can pass a fake one: no network, no cost.
 """
 
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 import anthropic
@@ -60,8 +61,10 @@ class ExtractionFailed(Exception):
     """The reply can't be trusted at all (cut off, refused, or unparseable): reject, don't flag."""
 
 
-def build_user_message(raw_text: str, retry_note: str | None = None) -> str:
+def build_user_message(raw_text: str, retry_note: str | None = None, *, received_on: date | None = None) -> str:
     message = f"<source>\n{raw_text}\n</source>"
+    if received_on:  # when the message arrived: completes a printed date that has no year
+        message = f"<received>{received_on.isoformat()}</received>\n{message}"
     if retry_note:
         message += f"\n\n{retry_note}"
     return message
@@ -73,6 +76,7 @@ def extract(
     client: Any = None,
     model: str = DEFAULT_MODEL,
     retry_note: str | None = None,
+    received_on: date | None = None,
 ) -> Extraction:
     client = client or anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
 
@@ -84,7 +88,7 @@ def extract(
         model=model,
         max_tokens=16000,
         system=SYSTEM,
-        messages=[{"role": "user", "content": build_user_message(raw_text, retry_note)}],
+        messages=[{"role": "user", "content": build_user_message(raw_text, retry_note, received_on=received_on)}],
         output_format=ExtractionResult,
         output_config={"effort": "medium"},
         **extra,

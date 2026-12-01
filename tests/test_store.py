@@ -7,7 +7,7 @@ import pytest
 
 from spend_lens.checks import CheckResult
 from spend_lens.schema import ExtractionResult
-from spend_lens.store import TABLE, ReceiptRecord, connect, content_hash, get_by_hash, list_by_status, save
+from spend_lens.store import MIGRATIONS, TABLE, ReceiptRecord, connect, content_hash, get_by_hash, list_by_status, save
 
 MISSING = {"value": None, "evidence": None, "issue": "not_present"}
 FIELDS = ["merchant", "date", "currency", "total", "subtotal", "tax",
@@ -80,9 +80,10 @@ def test_database_rejects_an_invalid_status(conn):
 def test_connect_adds_new_columns_to_an_old_database(tmp_path):
     path = str(tmp_path / "old.db")
     old = sqlite3.connect(path)
-    before = "\n".join(line for line in TABLE.splitlines() if "amounts" not in line)
-    old.executescript(before)  # the table as it was before the amounts column
+    added = [column for column, _ in MIGRATIONS]
+    before = "\n".join(line for line in TABLE.splitlines() if not any(c in line for c in added))
+    old.executescript(before)  # the table as it was before any migration
     old.close()
     columns = {row["name"] for row in connect(path).execute("PRAGMA table_info(receipts)")}
-    assert "amounts" in columns
+    assert set(added) <= columns
     connect(path)  # second connect: column already there, no error

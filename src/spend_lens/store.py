@@ -37,6 +37,7 @@ class ReceiptRecord(BaseModel):
     input_tokens: int
     output_tokens: int
     request_id: str | None
+    received_at: datetime | None = None  # when the SMS/email arrived (input from the caller)
     ingested_at: datetime
 
 
@@ -62,6 +63,7 @@ CREATE TABLE IF NOT EXISTS receipts (
     input_tokens    INTEGER NOT NULL,
     output_tokens   INTEGER NOT NULL,
     request_id      TEXT,
+    received_at     TEXT,
     ingested_at     TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS receipts_status ON receipts (status);
@@ -72,6 +74,7 @@ JSON_COLUMNS = ("extraction", "checks", "review_reasons", "amounts")
 # Columns added after the first release: (name, ALTER statement). Old .db files get them on connect.
 MIGRATIONS = [
     ("amounts", "ALTER TABLE receipts ADD COLUMN amounts TEXT NOT NULL DEFAULT '{}'"),
+    ("received_at", "ALTER TABLE receipts ADD COLUMN received_at TEXT"),
 ]
 
 
