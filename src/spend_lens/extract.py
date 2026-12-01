@@ -10,7 +10,7 @@ import anthropic
 
 from spend_lens.schema import ExtractionResult
 
-PROMPT_VERSION = "ingest-v3"  # v2: currency as ISO code. v3: fees, merchant, refunds
+PROMPT_VERSION = "ingest-v4"  # v2: currency as ISO code. v3: fees, merchant, refunds. v4: merchant name
 DEFAULT_MODEL = "claude-opus-5-5"
 
 # Server-side refusal fallbacks: on a policy decline, the API re-runs the request on
@@ -31,8 +31,10 @@ Rules:
 - Money: decimal string without thousand separators. line_total is the total for the line, not the unit price.
 - Rounding lines (e.g. "ROUNDING -45") go in adjustments.
 - Shipping, delivery and similar fees go in service_charge, not adjustments.
-- merchant: the business that charged the payment. For an order through a platform or marketplace,
-  that is the platform, not the restaurant or seller it delivered from.
+- merchant: the name of the shop the customer paid, as printed. If both a shop or outlet name and a
+  legal company name (Sdn Bhd, Pte Ltd, Inc) are printed, use the shop or outlet name; if only the
+  company name is printed, use it. For an order through a platform or marketplace, use the platform
+  that charged the payment, not the restaurant or seller it delivered from.
 - A refund or reversal is money back: total is negative ("Refund 20.00" -> "-20.00").
 - currency: the ISO 4217 code of a printed symbol or code (RM -> MYR, Rp -> IDR, S$ -> SGD); evidence is the printed text.
   A bare $ or ¥ could be several currencies: give your best reading with issue="ambiguous".
