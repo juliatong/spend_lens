@@ -58,3 +58,5 @@ if __name__ == "__main__":
     print(f"safety net fixed Claude's money    {len(money_fixed)}x  {money_fixed}  (prompt works when 0)")
     flagged = Counter(c.name for r in records.values() for c in r.checks if not c.passed)
     print(f"checks that flagged Claude          {dict(sorted(flagged.items()))}  (prompt works when empty)")
+    retried = [f"{r.source}/{r.source_ref}" for r in records.values() if r.attempts > 1]
+    print(f"retried (E5c)                       {len(retried)}x  {retried}")

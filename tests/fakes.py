@@ -28,21 +28,27 @@ SMS_EXTRACTION = make_extraction(
 
 
 class FakeClient:
-    """Stands in for anthropic.Anthropic(): records each request, returns a canned reply."""
+    """Stands in for anthropic.Anthropic(): records each request, returns a canned reply.
+
+    parsed may be a list: one answer per call, the last one repeating (to test retries).
+    error may be an exception, or a list of them per call (None = answer normally).
+    """
 
     def __init__(self, parsed=SMS_EXTRACTION, stop_reason="end_turn", model="claude-opus-5-5", error=None):
         self.calls = []
         self.sent = None
-        reply = SimpleNamespace(
-            stop_reason=stop_reason, parsed_output=parsed, model=model, _request_id="req_test",
-            usage=SimpleNamespace(input_tokens=1200, output_tokens=300),
-        )
+        answers = parsed if isinstance(parsed, list) else [parsed]
+        errors = error if isinstance(error, list) else [error]
 
         def parse(**kwargs):
             self.sent = kwargs
             self.calls.append(kwargs)
-            if error:
-                raise error  # e.g. the provider is down
-            return reply
+            n = len(self.calls) - 1
+            if failure := errors[min(n, len(errors) - 1)]:
+                raise failure  # e.g. the provider is down
+            return SimpleNamespace(
+                stop_reason=stop_reason, parsed_output=answers[min(n, len(answers) - 1)], model=model,
+                _request_id=f"req_test{n or ''}", usage=SimpleNamespace(input_tokens=1200, output_tokens=300),
+            )
 
         self.beta = SimpleNamespace(messages=SimpleNamespace(parse=parse))

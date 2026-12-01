@@ -167,8 +167,63 @@ def test_line_total_becomes_plain_but_raw_answer_is_kept(conn):
 def test_recheck_backfills_line_totals_for_free(conn):
     client = FakeClient(parsed=DOT_LINE)
     ingest(SMS, "sms", conn=conn, client=client, now=NOW)
+    paid = len(client.calls)  # 2: this answer fails the sum check, so ingest retried once
     with conn:  # rows saved before this column existed
         conn.execute("UPDATE receipts SET line_totals = '[]'")
     changes = recheck(conn)
     assert changes[0].amounts_changed == ["line_totals"]
-    assert len(client.calls) == 1
+    assert len(client.calls) == paid  # recheck itself never calls Claude
+
+
+# --- E5c: one neutral retry, only for misreads ------------------------------------
+
+from spend_lens.pipeline import RETRY_NOTE  # noqa: E402
+
+MISQUOTED = SMS_EXTRACTION.model_copy(update={"total": SMS_EXTRACTION.total.model_copy(update={"evidence": "SGD 9.99"})})
+NO_BETTER = MISQUOTED.model_copy(update={"date": MISQUOTED.date.model_copy(update={"evidence": "29 Nov 2026"})})
+
+
+def last_message(client):
+    return client.calls[-1]["messages"][0]["content"]
+
+
+def test_clean_answer_is_not_retried(conn):
+    client = FakeClient()
+    record, _ = ingest(SMS, "sms", conn=conn, client=client, now=NOW)
+    assert (record.attempts, len(client.calls)) == (1, 1)
+
+
+def test_misread_is_retried_once_and_the_better_answer_kept(conn):
+    client = FakeClient(parsed=[MISQUOTED, SMS_EXTRACTION])
+    record, _ = ingest(SMS, "sms", conn=conn, client=client, now=NOW)
+    assert (record.attempts, len(client.calls), record.status) == (2, 2, "ok")
+    assert (record.input_tokens, record.output_tokens) == (2400, 600)  # both calls are paid for
+    assert record.request_id == "req_test1"  # the kept answer's request
+
+
+def test_retry_note_is_neutral(conn):
+    client = FakeClient(parsed=[MISQUOTED, SMS_EXTRACTION])
+    ingest(SMS, "sms", conn=conn, client=client, now=NOW)
+    assert last_message(client).endswith(RETRY_NOTE)
+    for leak in ("evidence_in_text", "9.99", "6.50", "total"):  # no check name, no value, no field
+        assert leak not in RETRY_NOTE
+
+
+def test_retry_that_is_no_better_keeps_the_first_answer(conn):
+    client = FakeClient(parsed=[MISQUOTED, NO_BETTER])
+    record, _ = ingest(SMS, "sms", conn=conn, client=client, now=NOW)
+    assert record.attempts == 2 and record.extraction == MISQUOTED and record.status == "needs_review"
+
+
+def test_honest_flag_is_not_retried(conn):
+    no_currency = SMS_EXTRACTION.model_copy(update={"currency": SMS_EXTRACTION.currency.model_validate(MISSING)})
+    client = FakeClient(parsed=no_currency)
+    record, _ = ingest(SMS, "sms", conn=conn, client=client, now=NOW)
+    assert record.status == "needs_review" and len(client.calls) == 1  # missing is honest: re-reading won't help
+
+
+def test_failed_retry_keeps_the_first_answer(conn):
+    client = FakeClient(parsed=MISQUOTED, error=[None, ExtractionFailed("stop_reason=refusal")])
+    record, created = ingest(SMS, "sms", conn=conn, client=client, now=NOW)
+    assert created and record.attempts == 2 and record.extraction == MISQUOTED
+    assert (record.input_tokens, record.output_tokens) == (1200, 300)  # the failed call returned no usage
