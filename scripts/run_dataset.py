@@ -2,11 +2,16 @@
 
     uv run python scripts/run_dataset.py cord 10              # first 10 CORD receipts
     uv run python scripts/run_dataset.py sroie 8 9 11 13 20   # these SROIE rows
+    uv run python scripts/run_dataset.py email                # all synthetic emails (or: email 0 4)
+    uv run python scripts/run_dataset.py sms                  # all synthetic bank SMS
 
 Receipts already in the database are skipped by ingest() (same hash): re-running is free.
 """
 
+import json
 import sys
+from collections.abc import Callable
+from pathlib import Path
 
 from spend_lens import config
 from spend_lens.checks import MONEY_FIELDS
@@ -15,6 +20,8 @@ from spend_lens.pipeline import ingest
 from spend_lens.schema import ExtractionResult
 from spend_lens.sroie import load_sroie
 from spend_lens.store import connect
+
+LABELS = Path("evals/labels")
 
 # USD per million tokens (input, output). From the claude-api skill's pricing table.
 PRICES = {"claude-opus-5-5": (4, 20), "claude-sonnet-5-5": (2, 10), "claude-haiku-5-5": (0.10, 0.50)}
@@ -30,14 +37,40 @@ def show_fields(result: ExtractionResult) -> None:
         print(f"    {item.quantity!s:>4} x {item.name:30} {item.line_total!s:>10}   ev={item.evidence!r}")
 
 
-def load(dataset: str, args: list[int]) -> list[tuple[str, str, object]]:
-    """(source_ref, text, the dataset's own total) for each receipt."""
-    if dataset == "cord":
-        return [(str(r.image_id), r.text, r.gt_parse.get("total", {}).get("total_price"))
-                for r in load_cord(args[0] if args else 1)]
-    if dataset == "sroie":
-        return [(str(r.index), r.text, r.tagged.get("total")) for r in load_sroie(args)]
-    raise SystemExit(f"unknown dataset {dataset!r}: use cord or sroie")
+Loaded = list[tuple[str, str, object]]  # (source_ref, text sent to Claude, the dataset's own total)
+
+
+def _cord(args: list[int]) -> Loaded:
+    return [(str(r.image_id), r.text, r.gt_parse.get("total", {}).get("total_price"))
+            for r in load_cord(args[0] if args else 1)]
+
+
+def _sroie(args: list[int]) -> Loaded:
+    return [(str(r.index), r.text, r.tagged.get("total")) for r in load_sroie(args)]
+
+
+def _from_labels(source: str) -> Callable[[list[int]], Loaded]:
+    """Synthetic sources keep their text inside the label file. Only the text goes to Claude."""
+    def load(args: list[int]) -> Loaded:
+        docs = [json.loads(p.read_text()) for p in sorted((LABELS / source).glob("*.json"))]
+        return [(d["source_ref"], "\n".join(d["text"]), d["fields"]["total"])
+                for d in docs if not args or int(d["source_ref"]) in args]
+    return load
+
+
+# Strategy registry: one loader per source, same output shape. A new source is one new line.
+LOADERS: dict[str, Callable[[list[int]], Loaded]] = {
+    "cord": _cord,
+    "sroie": _sroie,
+    "email": _from_labels("email"),
+    "sms": _from_labels("sms"),
+}
+
+
+def load(dataset: str, args: list[int]) -> Loaded:
+    if dataset not in LOADERS:
+        raise SystemExit(f"unknown dataset {dataset!r}: use one of {', '.join(LOADERS)}")
+    return LOADERS[dataset](args)
 
 
 def main(dataset: str, args: list[int]) -> None:
