@@ -11,6 +11,9 @@ Each question plants a trap that one search method fails on, so recall@5 shows w
     number_lookalike  S$20 cap next to S$200 minimum spend
     split             the answer needs two passages from different sections (partial credit)
     unanswerable      near the documents' topics, but no document says it: "not found" is correct
+
+Distractor documents answer no question. They share words with the questions (Harbour Bank, abroad,
+TW-700, free, notice) so search must rank past them, as it would in a real pile of thousands of chunks.
 """
 
 import random
@@ -180,9 +183,51 @@ def _questions(f: dict) -> list[Question]:
     ]
 
 
+def _distractors() -> list[Doc]:
+    """Fixed text, no dice: adding them never changes a seed's facts."""
+    return [
+        Doc("harbour-home-loan", "Harbour Bank Home Loan: Terms", [
+            ("Interest rate", ["The rate is fixed for the first 2 years, then follows the bank's board rate."]),
+            ("Lock-in period", ["A 1.5% fee applies if you repay the whole loan within the 2-year lock-in period."]),
+            ("Partial repayment", ["You can repay at least S$10,000 early once a year with no fee."]),
+            ("Fire cover", ["Fire cover for the property is required for the full loan period."]),
+            ("Statements", ["A statement is emailed each month.", "Paper statements cost S$2 per month."]),
+            ("Cancellation", ["Cancelling an approved loan before the first drawdown costs S$1,500."]),
+        ]),
+        Doc("northbeam-mobile", "Northbeam Mobile Plan Terms", [
+            ("Plans", ["Lite plan: S$15 per month for 20GB of data.", "Max plan: S$32 per month for 120GB of data."]),
+            ("Contract", ["The minimum contract is 12 months."]),
+            ("Roaming", ["Roaming charges apply when you use data abroad. Buy a roaming pass before you fly to save."]),
+            ("Ending the contract", ["Ending the contract early costs the remaining monthly fees."]),
+            ("Changes to your plan", ["We tell you at least 30 days before we change your plan."]),
+        ]),
+        Doc("fernhill-gym", "Fernhill Fitness Membership Terms", [
+            ("Fees", ["Monthly membership: S$89 per month.", "Joining fee: S$50, charged once."]),
+            ("Rolling membership", ["Memberships roll over each month until you end them."]),
+            ("Ending your membership", ["Give 30 days' written notice to end your membership."]),
+            ("Freezing", ["You can freeze your membership for up to 3 months a year for S$10 per month."]),
+            ("Guests", ["Members get 2 free guest passes each month."]),
+        ]),
+        Doc("kopi-lane-rewards", "Kopi Lane Rewards Programme", [
+            ("Earning points", ["Earn 1 point for every S$1 spent in our cafes."]),
+            ("Rewards", ["Swap 100 points for a free drink."]),
+            ("Expiry", ["Points expire 12 months after you earn them."]),
+            ("Delivery orders", ["No points are earned on delivery orders placed through other apps."]),
+            ("Lost card", ["Report a lost rewards card in the app and your points move to a new card."]),
+        ]),
+        Doc("tidewater-warranty", "Tidewater Appliance Warranty", [
+            ("Warranty period", ["TW-700 electric kettle: 12 months from purchase.",
+                                 "TW-710 toaster: 12 months from purchase."]),
+            ("What is not covered", ["Not covered: limescale, misuse and commercial use."]),
+            ("How to claim", ["Send the product with its receipt to the store where you bought it.",
+                              "Replacements are sent within 5 working days."]),
+        ]),
+    ]
+
+
 def generate(seed: int = SEED) -> tuple[list[Doc], list[Question]]:
     facts = _facts(random.Random(seed))
-    return _docs(facts), _questions(facts)
+    return _docs(facts) + _distractors(), _questions(facts)
 
 
 def words(text: str) -> set[str]:

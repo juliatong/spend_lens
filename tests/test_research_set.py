@@ -82,6 +82,14 @@ def test_number_lookalike_has_its_tenth_in_the_documents(q):
     assert f"S${int(amount) // 10} " in CORPUS
 
 
+@pytest.mark.parametrize("doc", [d for d in DOCS if d.doc_id not in {"harbour-card", "brightwire-warranty",
+                                                                      "lantern-books"}], ids=lambda d: d.doc_id)
+def test_distractors_share_words_with_the_questions(doc):
+    """A distractor that shares no words would be skipped by any search: it must actually tempt."""
+    asked = {w for q in QUESTIONS for w in words(q.question) if len(w) >= 4} - STOP
+    assert len(asked & words(doc.markdown)) >= 3
+
+
 FOLDERS = {7: "evals/research"}
 
 
