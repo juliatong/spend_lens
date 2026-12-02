@@ -1,0 +1,16 @@
+{
+  "id": "0017",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "If I quit my book plan, how much warning must I give?",
+  "trap": "synonym",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "3 days",
+  "answer_quotes": [
+    "at least 3 days before your renewal date"
+  ],
+  "absent": []
+}

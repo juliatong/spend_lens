@@ -1,0 +1,16 @@
+{
+  "id": "0015",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "How much is the Lantern Books annual plan?",
+  "trap": "plain",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "S$99 a year",
+  "answer_quotes": [
+    "Annual plan: S$99 per year"
+  ],
+  "absent": []
+}

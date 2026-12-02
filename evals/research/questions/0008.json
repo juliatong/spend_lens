@@ -1,0 +1,17 @@
+{
+  "id": "0008",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "I'm travelling next month: what lounge visits and overseas fees come with my card?",
+  "trap": "split",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "2 lounge visits a year; 3.25% fee on foreign-currency purchases",
+  "answer_quotes": [
+    "2 complimentary visits to partner airport lounges",
+    "3.25% foreign transaction fee"
+  ],
+  "absent": []
+}

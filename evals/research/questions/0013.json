@@ -1,0 +1,16 @@
+{
+  "id": "0013",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "What do I need to send for a Brightwire warranty claim?",
+  "trap": "plain",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "Proof of purchase and serial number",
+  "answer_quotes": [
+    "proof of purchase and serial number"
+  ],
+  "absent": []
+}

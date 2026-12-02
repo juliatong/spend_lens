@@ -1,0 +1,16 @@
+{
+  "id": "0009",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "How long is the warranty on the BW-700?",
+  "trap": "exact_code",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "24 months",
+  "answer_quotes": [
+    "BW-700 wireless headphones: 24 months"
+  ],
+  "absent": []
+}

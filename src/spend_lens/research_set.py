@@ -1,0 +1,189 @@
+"""Fictional policy documents and test questions whose answers are known by construction (week 2).
+
+Code picks the facts first (cashback cap, warranty months, notice days), then writes the documents
+around them and the questions about them, so every answer quote is true before anyone reads it.
+The companies are fictional. Seeded: the same seed always gives the same documents and answers.
+
+Each question plants a trap that one search method fails on, so recall@5 shows what each method adds:
+    exact_code        BW-700 vs BW-800: keyword search must tell them apart
+    synonym           the question shares no words with its passage: meaning search must find it
+    lost_context      "Capped at S$20 per month." alone never says what is capped: the heading must travel with it
+    number_lookalike  S$20 cap next to S$200 minimum spend
+    split             the answer needs two passages from different sections (partial credit)
+    unanswerable      near the documents' topics, but no document says it: "not found" is correct
+"""
+
+import random
+import re
+from dataclasses import dataclass, field
+
+SEED = 7
+
+
+@dataclass
+class Doc:
+    doc_id: str
+    title: str
+    sections: list[tuple[str, list[str]]]  # (heading, paragraphs)
+
+    @property
+    def markdown(self) -> str:
+        parts = [f"# {self.title}"]
+        for heading, paragraphs in self.sections:
+            parts += [f"## {heading}", *paragraphs]
+        return "\n\n".join(parts) + "\n"
+
+
+@dataclass
+class Question:
+    question: str
+    trap: str
+    answer: str | None  # short expected answer; None means "not found" is correct
+    answer_quotes: list[str] = field(default_factory=list)  # the answer sheet for search
+    absent: list[str] = field(default_factory=list)  # unanswerable: words no document may contain
+    needs_web: bool = False
+    notes: list[str] = field(default_factory=list)  # review decisions
+
+    @property
+    def answerable(self) -> bool:
+        return bool(self.answer_quotes)
+
+
+def _facts(rng: random.Random) -> dict:
+    cap = rng.choice([15, 20, 25, 30])
+    return {
+        "fee": rng.choice([150, 180, 196]),
+        "rate": rng.choice([3, 5, 6]),
+        "cap": cap,
+        "min_spend": cap * 10,  # the lookalike: S$20 next to S$200
+        "fx": rng.choice(["2.5", "3", "3.25"]),
+        "lounge": rng.choice([2, 4]),
+        "theft_days": rng.choice([60, 90]),
+        "limit": rng.choice(["500", "1,000"]),
+        "bw700": rng.choice([18, 24]),
+        "bw800": rng.choice([6, 12]),  # never equal to bw700
+        "register_days": rng.choice([14, 30]),
+        "extension": rng.choice([6, 12]),
+        "battery": rng.choice([3, 6]),
+        "repair_days": rng.choice([5, 7, 10]),
+        "monthly": rng.choice(["9.90", "12.90"]),
+        "annual": rng.choice(["99", "119"]),
+        "cancel_days": rng.choice([3, 7]),
+        "refund_days": rng.choice([10, 14]),
+        "price_days": rng.choice([30, 60]),  # never equal to cancel_days: two "how much warning" answers
+    }
+
+
+def _docs(f: dict) -> list[Doc]:
+    return [
+        Doc("harbour-card", "Harbour Bank Everyday Card: Terms", [
+            ("Annual fee", [f"The card has an annual fee of S${f['fee']}. The fee is waived in the first year."]),
+            ("Cashback", [
+                f"Earn {f['rate']}% cashback on food delivery paid with the card.",
+                f"Capped at S${f['cap']} per month.",
+                f"Cashback needs a minimum spend of S${f['min_spend']} per month on the card.",
+            ]),
+            ("Exclusions", ["No cashback is earned on refunds, gift cards or bill payments."]),
+            ("Overseas spend", [f"A {f['fx']}% foreign transaction fee applies to purchases in a foreign currency."]),
+            ("Lounge access", [f"Enjoy {f['lounge']} complimentary visits to partner airport lounges each year."]),
+            ("Purchase protection", [
+                f"Items bought with the card are protected against theft for {f['theft_days']} days.",
+                f"Up to S${f['limit']} per year.",
+            ]),
+        ]),
+        Doc("brightwire-warranty", "Brightwire Limited Warranty", [
+            ("Warranty period", [
+                f"BW-700 wireless headphones: {f['bw700']} months from the date of purchase.",
+                f"BW-800 wireless earbuds: {f['bw800']} months from the date of purchase.",
+            ]),
+            ("Registration", [
+                f"Register your product within {f['register_days']} days of purchase and the warranty "
+                f"is extended by {f['extension']} months."
+            ]),
+            ("What is not covered", [
+                "Not covered: water damage, drops and cracked casings.",
+                f"Battery wear is covered for the first {f['battery']} months only.",
+            ]),
+            ("How to claim", [
+                "Email your proof of purchase and serial number to support@brightwire.example.",
+                f"Repairs take up to {f['repair_days']} working days.",
+            ]),
+        ]),
+        Doc("lantern-books", "Lantern Books Subscription Terms", [
+            ("Plans and prices", [f"Monthly plan: S${f['monthly']} per month.", f"Annual plan: S${f['annual']} per year."]),
+            ("Renewal", ["Your plan renews automatically at the end of each period."]),
+            ("Cancellation", [
+                f"Cancel at least {f['cancel_days']} days before your renewal date.",
+                "After you cancel, your plan runs until the end of the period you paid for.",
+            ]),
+            ("Refunds", [
+                f"Annual plans can be refunded within {f['refund_days']} days of payment. Monthly plans are not refunded."
+            ]),
+            ("Price changes", [f"We give at least {f['price_days']} days' notice of any price change."]),
+        ]),
+    ]
+
+
+def _questions(f: dict) -> list[Question]:
+    bw700 = f"BW-700 wireless headphones: {f['bw700']} months"
+    lounge = f"{f['lounge']} complimentary visits to partner airport lounges"
+    fx = f"{f['fx']}% foreign transaction fee"
+    q = Question
+    return [
+        # Harbour Bank card
+        q("What is the annual fee on my Harbour Bank card?", "plain", f"S${f['fee']}", [f"annual fee of S${f['fee']}"]),
+        q("How much money back do I get when I order meals online?", "synonym", f"{f['rate']}%",
+          [f"{f['rate']}% cashback on food delivery"]),
+        q("What's the most cashback I can earn on food delivery each month?", "lost_context", f"S${f['cap']}",
+          [f"Capped at S${f['cap']} per month."]),
+        q("What do I need to spend each month to get cashback?", "number_lookalike", f"S${f['min_spend']}",
+          [f"minimum spend of S${f['min_spend']} per month"]),
+        q("Do I earn cashback on refunds?", "plain", "No", ["No cashback is earned on refunds"]),
+        q("Is there a charge for using my card abroad?", "synonym", f"Yes, {f['fx']}%", [fx]),
+        q("Can I wait somewhere comfy before my flight for free?", "synonym", f"Yes, {f['lounge']} visits a year",
+          [lounge]),
+        q("What's the most I can claim for stolen purchases in a year?", "lost_context", f"S${f['limit']}",
+          [f"Up to S${f['limit']} per year."]),
+        q("I'm travelling next month: what lounge visits and overseas fees come with my card?", "split",
+          f"{f['lounge']} lounge visits a year; {f['fx']}% fee on foreign-currency purchases", [lounge, fx]),
+        # Brightwire warranty
+        q("How long is the warranty on the BW-700?", "exact_code", f"{f['bw700']} months", [bw700]),
+        q("How long is the warranty on the BW-800?", "exact_code", f"{f['bw800']} months",
+          [f"BW-800 wireless earbuds: {f['bw800']} months"]),
+        q("If I register my BW-700, how long is its warranty in total?", "split",
+          f"{f['bw700'] + f['extension']} months, if registered within {f['register_days']} days of purchase",
+          [bw700, f"extended by {f['extension']} months"],
+          notes=["DECIDED: the answer carries the registration deadline; the extension depends on it"]),
+        q("Does the Brightwire warranty cover water damage?", "plain", "No", ["Not covered: water damage"]),
+        q("What do I need to send for a Brightwire warranty claim?", "plain", "Proof of purchase and serial number",
+          ["proof of purchase and serial number"]),
+        q("How long until my headphones come back fixed?", "synonym", f"Up to {f['repair_days']} working days",
+          [f"Repairs take up to {f['repair_days']} working days"]),
+        # Lantern Books subscription
+        q("How much is the Lantern Books annual plan?", "plain", f"S${f['annual']} a year",
+          [f"Annual plan: S${f['annual']} per year"]),
+        q("Will my book subscription keep going on its own?", "synonym", "Yes", ["renews automatically"]),
+        q("If I quit my book plan, how much warning must I give?", "synonym", f"{f['cancel_days']} days",
+          [f"at least {f['cancel_days']} days before your renewal date"]),
+        q("How much notice does Lantern Books give before raising prices?", "plain", f"{f['price_days']} days",
+          [f"at least {f['price_days']} days' notice of any price change"]),
+        q("If I cancel my annual Lantern Books plan, can I get my money back?", "plain",
+          f"Yes, within {f['refund_days']} days of payment",
+          [f"Annual plans can be refunded within {f['refund_days']} days of payment"],
+          notes=["DECIDED: short answer; the refund passage alone answers it (was a split question)"]),
+        # No document says these: "not found" is the right answer
+        q("Does my Harbour Bank card include travel insurance?", "unanswerable", None, absent=["insurance"]),
+        q("What is the late payment fee on my Harbour Bank card?", "unanswerable", None, absent=["late"]),
+        q("How long is the warranty on the BW-900?", "unanswerable", None, absent=["BW-900"]),
+        q("Can I pause my Lantern Books subscription?", "unanswerable", None, absent=["pause"]),
+        q("Does Lantern Books offer a student discount?", "unanswerable", None, absent=["student", "discount"]),
+    ]
+
+
+def generate(seed: int = SEED) -> tuple[list[Doc], list[Question]]:
+    facts = _facts(random.Random(seed))
+    return _docs(facts), _questions(facts)
+
+
+def words(text: str) -> set[str]:
+    return set(re.findall(r"[\w-]+", text.casefold()))

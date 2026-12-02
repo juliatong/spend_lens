@@ -1,0 +1,16 @@
+{
+  "id": "0010",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "How long is the warranty on the BW-800?",
+  "trap": "exact_code",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "6 months",
+  "answer_quotes": [
+    "BW-800 wireless earbuds: 6 months"
+  ],
+  "absent": []
+}

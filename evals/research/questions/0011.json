@@ -1,0 +1,18 @@
+{
+  "id": "0011",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies",
+    "DECIDED: the answer carries the registration deadline; the extension depends on it"
+  ],
+  "question": "If I register my BW-700, how long is its warranty in total?",
+  "trap": "split",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "30 months, if registered within 14 days of purchase",
+  "answer_quotes": [
+    "BW-700 wireless headphones: 24 months",
+    "extended by 6 months"
+  ],
+  "absent": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "0001",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "How much money back do I get when I order meals online?",
+  "trap": "synonym",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "5%",
+  "answer_quotes": [
+    "5% cashback on food delivery"
+  ],
+  "absent": []
+}

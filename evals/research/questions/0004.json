@@ -1,0 +1,16 @@
+{
+  "id": "0004",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "Do I earn cashback on refunds?",
+  "trap": "plain",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "No",
+  "answer_quotes": [
+    "No cashback is earned on refunds"
+  ],
+  "absent": []
+}

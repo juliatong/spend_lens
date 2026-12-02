@@ -1,0 +1,16 @@
+{
+  "id": "0012",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "Does the Brightwire warranty cover water damage?",
+  "trap": "plain",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "No",
+  "answer_quotes": [
+    "Not covered: water damage"
+  ],
+  "absent": []
+}

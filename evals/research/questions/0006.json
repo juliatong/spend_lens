@@ -1,0 +1,16 @@
+{
+  "id": "0006",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "Can I wait somewhere comfy before my flight for free?",
+  "trap": "synonym",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "Yes, 2 visits a year",
+  "answer_quotes": [
+    "2 complimentary visits to partner airport lounges"
+  ],
+  "absent": []
+}

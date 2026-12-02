@@ -1,0 +1,16 @@
+{
+  "id": "0003",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "What do I need to spend each month to get cashback?",
+  "trap": "number_lookalike",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "S$250",
+  "answer_quotes": [
+    "minimum spend of S$250 per month"
+  ],
+  "absent": []
+}

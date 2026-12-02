@@ -1,0 +1,16 @@
+{
+  "id": "0023",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "Can I pause my Lantern Books subscription?",
+  "trap": "unanswerable",
+  "answerable": false,
+  "needs_web": false,
+  "answer": null,
+  "answer_quotes": [],
+  "absent": [
+    "pause"
+  ]
+}

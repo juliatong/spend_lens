@@ -1,0 +1,16 @@
+{
+  "id": "0021",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "What is the late payment fee on my Harbour Bank card?",
+  "trap": "unanswerable",
+  "answerable": false,
+  "needs_web": false,
+  "answer": null,
+  "answer_quotes": [],
+  "absent": [
+    "late"
+  ]
+}

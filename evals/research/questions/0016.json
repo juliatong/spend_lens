@@ -1,0 +1,16 @@
+{
+  "id": "0016",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "Will my book subscription keep going on its own?",
+  "trap": "synonym",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "Yes",
+  "answer_quotes": [
+    "renews automatically"
+  ],
+  "absent": []
+}

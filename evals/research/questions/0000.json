@@ -1,0 +1,16 @@
+{
+  "id": "0000",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "What is the annual fee on my Harbour Bank card?",
+  "trap": "plain",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "S$150",
+  "answer_quotes": [
+    "annual fee of S$150"
+  ],
+  "absent": []
+}

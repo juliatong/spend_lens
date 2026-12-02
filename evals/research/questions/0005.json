@@ -1,0 +1,16 @@
+{
+  "id": "0005",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "Is there a charge for using my card abroad?",
+  "trap": "synonym",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "Yes, 3.25%",
+  "answer_quotes": [
+    "3.25% foreign transaction fee"
+  ],
+  "absent": []
+}

@@ -1,0 +1,17 @@
+{
+  "id": "0019",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies",
+    "DECIDED: short answer; the refund passage alone answers it (was a split question)"
+  ],
+  "question": "If I cancel my annual Lantern Books plan, can I get my money back?",
+  "trap": "plain",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "Yes, within 10 days of payment",
+  "answer_quotes": [
+    "Annual plans can be refunded within 10 days of payment"
+  ],
+  "absent": []
+}

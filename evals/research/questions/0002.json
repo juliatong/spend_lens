@@ -1,0 +1,16 @@
+{
+  "id": "0002",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "What's the most cashback I can earn on food delivery each month?",
+  "trap": "lost_context",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "S$25",
+  "answer_quotes": [
+    "Capped at S$25 per month."
+  ],
+  "absent": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "0018",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "How much notice does Lantern Books give before raising prices?",
+  "trap": "plain",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "60 days",
+  "answer_quotes": [
+    "at least 60 days' notice of any price change"
+  ],
+  "absent": []
+}
