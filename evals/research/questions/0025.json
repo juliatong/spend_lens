@@ -1,0 +1,16 @@
+{
+  "id": "0025",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "How long does the BW-760 battery last?",
+  "trap": "exact_code",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "Up to 28 hours",
+  "answer_quotes": [
+    "The BW-760 plays for up to 28 hours"
+  ],
+  "absent": []
+}

@@ -10,9 +10,11 @@ dependencies = [
     "anthropic>=2.14.0",
     "datasets>=5.2.0",
     "fastapi>=0.165.0",
+    "numpy>=2.5.5",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
     "uvicorn>=0.55.0",
+    "voyageai>=0.6.0",
 ]
 
 [project.scripts]

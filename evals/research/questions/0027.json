@@ -1,0 +1,16 @@
+{
+  "id": "0027",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "How much is fee F-116 on my Harbour Bank statement?",
+  "trap": "exact_code",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "S$12",
+  "answer_quotes": [
+    "Fee F-116: S$12"
+  ],
+  "absent": []
+}

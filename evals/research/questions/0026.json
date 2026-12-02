@@ -1,0 +1,16 @@
+{
+  "id": "0026",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "What's the battery life on a BW-730?",
+  "trap": "exact_code",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "Up to 32 hours",
+  "answer_quotes": [
+    "The BW-730 plays for up to 32 hours"
+  ],
+  "absent": []
+}

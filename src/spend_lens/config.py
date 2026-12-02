@@ -18,3 +18,13 @@ def db_path() -> str:
 def labels_dir() -> str:
     """Answer sheets to score against. Default: the tuned set. evals/heldout is for measuring only."""
     return os.environ.get("SPENDLENS_LABELS", "evals/labels")
+
+
+def voyage_api_key() -> str | None:
+    """Voyage embeddings key (week 2). Lives in .env like ANTHROPIC_API_KEY; never printed."""
+    return os.environ.get("VOYAGE_API_KEY")
+
+
+def search_method() -> str:
+    """meaning (default: best measured in S3), keyword, or hybrid. Week 4 can compare them."""
+    return os.environ.get("SPENDLENS_SEARCH", "meaning")

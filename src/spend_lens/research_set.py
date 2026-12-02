@@ -21,6 +21,17 @@ import re
 from dataclasses import dataclass, field
 
 SEED = 7
+MODELS = [f"BW-7{n}0" for n in range(1, 9)]  # BW-710 ... BW-780
+FEES = {  # none of these is a late, annual or overseas fee: existing answers stay the only answers
+    "F-111": "a replacement card",
+    "F-112": "a statement copy older than 12 months",
+    "F-113": "courier delivery of a card",
+    "F-114": "a returned cheque",
+    "F-115": "a coin deposit over 500 coins",
+    "F-116": "a new cheque book",
+    "F-117": "closing an account within 6 months",
+    "F-118": "a balance confirmation letter",
+}
 
 
 @dataclass
@@ -74,6 +85,9 @@ def _facts(rng: random.Random) -> dict:
         "cancel_days": rng.choice([3, 7]),
         "refund_days": rng.choice([10, 14]),
         "price_days": rng.choice([30, 60]),  # never equal to cancel_days: two "how much warning" answers
+        # Rolled after the others, so adding them left every earlier fact of a seed unchanged.
+        "battery_hours": dict(zip(MODELS, rng.sample([20, 24, 28, 30, 32, 36, 40, 45], len(MODELS)))),
+        "fee_amounts": dict(zip(FEES, rng.sample([5, 8, 10, 12, 15, 20, 25, 30], len(FEES)))),
     }
 
 
@@ -123,6 +137,14 @@ def _docs(f: dict) -> list[Doc]:
                 f"Annual plans can be refunded within {f['refund_days']} days of payment. Monthly plans are not refunded."
             ]),
             ("Price changes", [f"We give at least {f['price_days']} days' notice of any price change."]),
+        ]),
+        # Hard exact codes: near-identical sentences where only an arbitrary code tells them apart
+        Doc("brightwire-models", "Brightwire Model Guide", [
+            (model, [f"The {model} plays for up to {hours} hours on one charge."])
+            for model, hours in f["battery_hours"].items()
+        ]),
+        Doc("harbour-fee-schedule", "Harbour Bank Fee Schedule", [
+            (code, [f"Fee {code}: S${f['fee_amounts'][code]} for {what}."]) for code, what in FEES.items()
         ]),
     ]
 
@@ -180,6 +202,15 @@ def _questions(f: dict) -> list[Question]:
         q("How long is the warranty on the BW-900?", "unanswerable", None, absent=["BW-900"]),
         q("Can I pause my Lantern Books subscription?", "unanswerable", None, absent=["pause"]),
         q("Does Lantern Books offer a student discount?", "unanswerable", None, absent=["student", "discount"]),
+        # Hard exact codes (added after the first 25, so their ids never shift)
+        q("How long does the BW-760 battery last?", "exact_code", f"Up to {f['battery_hours']['BW-760']} hours",
+          [f"The BW-760 plays for up to {f['battery_hours']['BW-760']} hours"]),
+        q("What's the battery life on a BW-730?", "exact_code", f"Up to {f['battery_hours']['BW-730']} hours",
+          [f"The BW-730 plays for up to {f['battery_hours']['BW-730']} hours"]),
+        q("How much is fee F-116 on my Harbour Bank statement?", "exact_code", f"S${f['fee_amounts']['F-116']}",
+          [f"Fee F-116: S${f['fee_amounts']['F-116']}"]),
+        q("What is fee F-113 for?", "exact_code", FEES["F-113"].capitalize(),
+          [f"Fee F-113: S${f['fee_amounts']['F-113']} for {FEES['F-113']}"]),
     ]
 
 

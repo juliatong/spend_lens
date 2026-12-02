@@ -1,0 +1,16 @@
+{
+  "id": "0028",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies"
+  ],
+  "question": "What is fee F-113 for?",
+  "trap": "exact_code",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "Courier delivery of a card",
+  "answer_quotes": [
+    "Fee F-113: S$30 for courier delivery of a card"
+  ],
+  "absent": []
+}

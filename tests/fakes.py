@@ -1,4 +1,4 @@
-"""Shared test doubles: a fake Claude client and ready-made extractions."""
+"""Shared test doubles: fake Claude and Voyage clients, and ready-made extractions."""
 
 from types import SimpleNamespace
 
@@ -52,3 +52,18 @@ class FakeClient:
             )
 
         self.beta = SimpleNamespace(messages=SimpleNamespace(parse=parse))
+
+
+class FakeVoyage:
+    """Stands in for voyageai.Client: fixed vectors, records every call, no network, no cost."""
+
+    def __init__(self, vectors: dict[str, list[float]] | None = None, error: Exception | None = None):
+        self.vectors = vectors or {}
+        self.error = error
+        self.calls: list[tuple[list[str], str]] = []
+
+    def embed(self, texts, model=None, input_type=None):
+        self.calls.append((list(texts), input_type))
+        if self.error:
+            raise self.error
+        return SimpleNamespace(embeddings=[self.vectors[t] for t in texts])

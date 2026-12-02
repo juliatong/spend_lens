@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from spend_lens.research_set import generate, words
+from spend_lens.research_set import _distractors, generate, words
 
 SEEDS = (7,)  # 7: tuned set
 DOCS, QUESTIONS = generate(7)
@@ -33,8 +33,8 @@ def test_different_seed_different_facts():
     assert generate(8)[1] != QUESTIONS
 
 
-def test_twenty_answerable_five_unanswerable_two_split():
-    assert len(ANSWERABLE) == 20
+def test_twenty_four_answerable_five_unanswerable_two_split():
+    assert len(ANSWERABLE) == 24
     assert len([q for q in QUESTIONS if q.trap == "unanswerable"]) == 5
     assert len([q for q in QUESTIONS if q.trap == "split"]) == 2
 
@@ -72,8 +72,9 @@ def test_lost_context_quote_never_names_its_topic(q):
 
 @pytest.mark.parametrize("q", [q for q in QUESTIONS if q.trap == "exact_code"], ids=name)
 def test_exact_code_has_a_lookalike_code_in_the_documents(q):
-    [code] = re.findall(r"BW-\d{3}", q.question)
-    assert code in CORPUS and set(re.findall(r"BW-\d{3}", CORPUS)) - {code}
+    [code] = re.findall(r"[A-Z]+-\d{3}", q.question)
+    prefix = code.split("-")[0]
+    assert code in CORPUS and set(re.findall(rf"{prefix}-\d{{3}}", CORPUS)) - {code}
 
 
 @pytest.mark.parametrize("q", [q for q in QUESTIONS if q.trap == "number_lookalike"], ids=name)
@@ -82,8 +83,7 @@ def test_number_lookalike_has_its_tenth_in_the_documents(q):
     assert f"S${int(amount) // 10} " in CORPUS
 
 
-@pytest.mark.parametrize("doc", [d for d in DOCS if d.doc_id not in {"harbour-card", "brightwire-warranty",
-                                                                      "lantern-books"}], ids=lambda d: d.doc_id)
+@pytest.mark.parametrize("doc", _distractors(), ids=lambda d: d.doc_id)
 def test_distractors_share_words_with_the_questions(doc):
     """A distractor that shares no words would be skipped by any search: it must actually tempt."""
     asked = {w for q in QUESTIONS for w in words(q.question) if len(w) >= 4} - STOP
