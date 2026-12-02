@@ -1,0 +1,104 @@
+"""/research, the pipeline (week 2, S4): search -> answer -> check -> retry once -> answer or "not found".
+
+Same shape as /ingest: Claude reads, code checks. An answer that fails its checks twice is withheld:
+the caller gets "not found", never an unverified answer (decision 2). Withholding is recorded, not silent.
+"""
+
+import sqlite3
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import anthropic
+
+from spend_lens import config
+from spend_lens.answer import ANSWERERS, PROMPT_VERSION, AnswerFailed, Citation
+from spend_lens.checks import CheckResult
+from spend_lens.chunking import chunk
+from spend_lens.citations import run_citation_checks
+from spend_lens.embed import embed
+from spend_lens.search import rebuild, search
+
+INDEX_STRATEGY = "section_prefix"  # best @1 in S3 (92%), context-complete chunks (decision 1)
+RETRY_NOTE = ("Your previous answer did not pass our automatic checks. Re-read the passages and answer again. "
+              "Cite only passage ids given above, and copy every quote exactly, character for character.")
+MAX_ATTEMPTS = 2
+
+
+def build_index(conn: sqlite3.Connection, folder: Path, *, client: Any = None,
+                cache: sqlite3.Connection | None = None, strategy: str = INDEX_STRATEGY) -> int:
+    """Chunk every .md in folder, embed the chunks, replace the index. Returns the chunk count."""
+    chunks = [c for path in sorted(folder.glob("*.md")) for c in chunk(path.stem, path.read_text(), strategy)]
+    rebuild(conn, chunks, embed([c.text for c in chunks], "document", client=client, cache=cache))
+    return len(chunks)
+
+
+@dataclass(frozen=True)
+class ResearchResult:
+    question: str
+    found: bool
+    answer: str | None
+    citations: list[Citation]
+    checks: list[CheckResult]
+    withheld: bool  # Claude answered, but it failed its checks twice: "not found" instead
+    passages: list[str]  # the chunk ids search handed to Claude
+    search_method: str
+    search_fallback: str | None
+    answerer: str | None
+    model: str | None
+    prompt_version: str
+    attempts: int
+    input_tokens: int
+    output_tokens: int
+    request_id: str | None
+
+
+def _failures(checks: list[CheckResult]) -> int:
+    return sum(not c.passed for c in checks)
+
+
+def research(question: str, *, conn: sqlite3.Connection, client: Any = None, voyage: Any = None,
+             answerer: str | None = None, k: int = 5) -> ResearchResult:
+    """Raises AnswerFailed or anthropic.APIError if Claude's first reply is unusable."""
+    found = search(conn, question, k, client=voyage)
+    if not found.chunks:  # nothing to read: no point paying Claude
+        return ResearchResult(question, False, None, [], [], False, [], found.method, found.fallback,
+                              None, None, PROMPT_VERSION, 0, 0, 0, None)
+    answer_with = ANSWERERS[answerer or config.answerer()]
+
+    def attempt(retry_note: str | None = None):
+        reply = answer_with(question, found.chunks, client=client, retry_note=retry_note)
+        return reply, run_citation_checks(reply, found.chunks)
+
+    reply, checks = attempt()
+    attempts, input_tokens, output_tokens = 1, reply.input_tokens, reply.output_tokens
+    if _failures(checks) and attempts < MAX_ATTEMPTS:
+        attempts += 1
+        try:
+            second, second_checks = attempt(RETRY_NOTE)
+        except (AnswerFailed, anthropic.APIError):
+            pass  # keep the first reply; it gets withheld below
+        else:
+            input_tokens += second.input_tokens  # both calls are paid for
+            output_tokens += second.output_tokens
+            if _failures(second_checks) < _failures(checks):  # a retry must never make things worse
+                reply, checks = second, second_checks
+    withheld = _failures(checks) > 0
+    return ResearchResult(
+        question=question,
+        found=reply.found and not withheld,
+        answer=None if withheld else reply.answer,
+        citations=[] if withheld else reply.citations,
+        checks=checks,
+        withheld=withheld,
+        passages=[c.id for c in found.chunks],
+        search_method=found.method,
+        search_fallback=found.fallback,
+        answerer=reply.answerer,
+        model=reply.model,
+        prompt_version=reply.prompt_version,
+        attempts=attempts,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        request_id=reply.request_id,
+    )

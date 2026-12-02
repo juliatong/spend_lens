@@ -80,7 +80,7 @@ def vector_search(conn: sqlite3.Connection, question_vector: np.ndarray, k: int 
         return []
     scores = np.stack([np.frombuffer(row[4], dtype=np.float32) for row in rows]) @ question_vector
     order = sorted(range(len(rows)), key=lambda i: (-scores[i], rows[i][0]))  # closest first; ties on id
-    return [Chunk(*rows[i][:4]) for i in order[:k]]
+    return [Chunk(*tuple(rows[i])[:4]) for i in order[:k]]  # tuple(): works with sqlite3.Row too
 
 
 RRF_K = 60  # the standard constant: rank 1 earns 1/61, rank 20 earns 1/80

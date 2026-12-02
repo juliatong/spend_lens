@@ -66,4 +66,4 @@ class FakeVoyage:
         self.calls.append((list(texts), input_type))
         if self.error:
             raise self.error
-        return SimpleNamespace(embeddings=[self.vectors[t] for t in texts])
+        return SimpleNamespace(embeddings=[self.vectors.get(t, [1.0, 0.0]) for t in texts])  # unknown: one fixed point

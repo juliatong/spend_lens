@@ -28,3 +28,8 @@ def voyage_api_key() -> str | None:
 def search_method() -> str:
     """meaning (default: best measured in S3), keyword, or hybrid. Week 4 can compare them."""
     return os.environ.get("SPENDLENS_SEARCH", "meaning")
+
+
+def answerer() -> str:
+    """Which answerer /research uses: structured (default). Week 4 may add builtin (Citations API)."""
+    return os.environ.get("SPENDLENS_ANSWERER", "structured")
