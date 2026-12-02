@@ -33,3 +33,8 @@ def search_method() -> str:
 def answerer() -> str:
     """Which answerer /research uses: structured (default). Week 4 may add builtin (Citations API)."""
     return os.environ.get("SPENDLENS_ANSWERER", "structured")
+
+
+def exa_api_key() -> str | None:
+    """Exa web search key (week 2, S5). Lives in .env; never printed."""
+    return os.environ.get("EXA_API_KEY")

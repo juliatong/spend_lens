@@ -1,0 +1,15 @@
+{
+  "id": "0031",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 7; fictional companies",
+    "REAL public fact, not synthetic: answered from the live web"
+  ],
+  "question": "What is the price of gold per troy ounce in US dollars today?",
+  "trap": "live_web",
+  "answerable": true,
+  "needs_web": true,
+  "answer": null,
+  "answer_quotes": [],
+  "absent": []
+}

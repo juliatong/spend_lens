@@ -1,4 +1,4 @@
-"""Shared test doubles: fake Claude and Voyage clients, and ready-made extractions."""
+"""Shared test doubles: fake Claude, Voyage and Exa clients, and ready-made extractions."""
 
 from types import SimpleNamespace
 
@@ -67,3 +67,22 @@ class FakeVoyage:
         if self.error:
             raise self.error
         return SimpleNamespace(embeddings=[self.vectors.get(t, [1.0, 0.0]) for t in texts])  # unknown: one fixed point
+
+
+def page(url, title, highlights, published=None):
+    return SimpleNamespace(url=url, title=title, highlights=highlights, published_date=published)
+
+
+class FakeExa:
+    """Stands in for exa_py.Exa: fixed pages, records every search, no network, no cost."""
+
+    def __init__(self, pages=None, error: Exception | None = None):
+        self.pages = pages or []
+        self.error = error
+        self.calls: list[tuple[str, dict]] = []
+
+    def search(self, query, **kwargs):
+        self.calls.append((query, kwargs))
+        if self.error:
+            raise self.error
+        return SimpleNamespace(results=self.pages)

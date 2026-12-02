@@ -11,6 +11,7 @@ Each question plants a trap that one search method fails on, so recall@5 shows w
     number_lookalike  S$20 cap next to S$200 minimum spend
     split             the answer needs two passages from different sections (partial credit)
     unanswerable      near the documents' topics, but no document says it: "not found" is correct
+    live_web          a real public fact that changes: the router must send it to the web (S5)
 
 Distractor documents answer no question. They share words with the questions (Harbour Bank, abroad,
 TW-700, free, notice) so search must rank past them, as it would in a real pile of thousands of chunks.
@@ -21,6 +22,7 @@ import re
 from dataclasses import dataclass, field
 
 SEED = 7
+REAL = "REAL public fact, not synthetic: answered from the live web"
 MODELS = [f"BW-7{n}0" for n in range(1, 9)]  # BW-710 ... BW-780
 FEES = {  # none of these is a late, annual or overseas fee: existing answers stay the only answers
     "F-111": "a replacement card",
@@ -60,7 +62,7 @@ class Question:
 
     @property
     def answerable(self) -> bool:
-        return bool(self.answer_quotes)
+        return bool(self.answer_quotes) or self.needs_web  # a live question has no fixed quote, but an answer
 
 
 def _facts(rng: random.Random) -> dict:
@@ -211,6 +213,14 @@ def _questions(f: dict) -> list[Question]:
           [f"Fee F-116: S${f['fee_amounts']['F-116']}"]),
         q("What is fee F-113 for?", "exact_code", FEES["F-113"].capitalize(),
           [f"Fee F-113: S${f['fee_amounts']['F-113']} for {FEES['F-113']}"]),
+        # Live public facts (added after the first 29): real, not fictional, so the web can answer them.
+        # answer None = it changes; only the routing, the citations and "found" are graded.
+        q("What is today's exchange rate from US dollars to Singapore dollars?", "live_web", None, needs_web=True,
+          notes=[REAL]),
+        q("What is Singapore's current GST rate?", "live_web", "9%", needs_web=True,
+          notes=[REAL, "Stable since 1 Jan 2024; re-check this answer sheet if the rate ever changes"]),
+        q("What is the price of gold per troy ounce in US dollars today?", "live_web", None, needs_web=True,
+          notes=[REAL]),
     ]
 
 

@@ -34,7 +34,8 @@ def test_different_seed_different_facts():
 
 
 def test_twenty_four_answerable_five_unanswerable_two_split():
-    assert len(ANSWERABLE) == 24
+    assert len([q for q in ANSWERABLE if not q.needs_web]) == 24
+    assert len([q for q in QUESTIONS if q.needs_web]) == 3
     assert len([q for q in QUESTIONS if q.trap == "unanswerable"]) == 5
     assert len([q for q in QUESTIONS if q.trap == "split"]) == 2
 

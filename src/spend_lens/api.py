@@ -44,6 +44,14 @@ def get_voyage() -> None:
     return None  # None: embed() makes the real Voyage client; tests swap in a fake
 
 
+def get_exa() -> None:
+    return None  # None: web_search() makes the real Exa client; tests swap in a fake
+
+
+def get_router() -> None:
+    return None  # None: research() asks Claude where the answer lives; tests pin it
+
+
 def _model_failed(e: Exception) -> HTTPException:
     """Claude or its provider failed: 502, not 500. Our code is fine, a service we depend on isn't."""
     if isinstance(e, (ExtractionFailed, AnswerFailed)):
@@ -106,8 +114,11 @@ class ResearchResponse(BaseModel):
     citations: list[Citation]
     withheld: bool  # Claude answered but failed its checks twice: shown as "not found"
     failed_checks: list[str]
-    search_method: str
-    search_fallback: str | None  # why meaning search didn't run, e.g. "RateLimitError"
+    needs_web: bool  # where the router sent it: the web (public facts) or the user's documents
+    route_reason: str | None
+    search_method: str  # meaning, keyword, hybrid, web, web-replay
+    search_fallback: str | None  # why the planned search didn't run, e.g. "RateLimitError"
+    source_urls: dict[str, str]  # web passage id -> URL, for citations of web pages
 
 
 @app.post("/research", response_model=ResearchResponse)
@@ -116,9 +127,11 @@ def research_endpoint(
     conn=Depends(get_conn),
     client=Depends(get_client),
     voyage=Depends(get_voyage),
+    exa=Depends(get_exa),
+    router=Depends(get_router),
 ) -> ResearchResponse:
     try:
-        result = research(request.question, conn=conn, client=client, voyage=voyage)
+        result = research(request.question, conn=conn, client=client, voyage=voyage, exa=exa, router=router)
     except (AnswerFailed, anthropic.APIError) as e:
         raise _model_failed(e) from e
     return ResearchResponse(
@@ -127,6 +140,9 @@ def research_endpoint(
         citations=result.citations,
         withheld=result.withheld,
         failed_checks=[c.name for c in result.checks if not c.passed],
+        needs_web=result.needs_web,
+        route_reason=result.route_reason,
         search_method=result.search_method,
         search_fallback=result.search_fallback,
+        source_urls=result.source_urls,
     )

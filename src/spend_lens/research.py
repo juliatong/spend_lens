@@ -1,4 +1,4 @@
-"""/research, the pipeline (week 2, S4): search -> answer -> check -> retry once -> answer or "not found".
+"""/research, the pipeline (week 2): route -> search docs or web -> answer -> check -> retry once -> answer or "not found".
 
 Same shape as /ingest: Claude reads, code checks. An answer that fails its checks twice is withheld:
 the caller gets "not found", never an unverified answer (decision 2). Withholding is recorded, not silent.
@@ -6,7 +6,7 @@ the caller gets "not found", never an unverified answer (decision 2). Withholdin
 
 import json
 import sqlite3
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +18,9 @@ from spend_lens.checks import CheckResult
 from spend_lens.chunking import chunk
 from spend_lens.citations import run_citation_checks
 from spend_lens.embed import embed
+from spend_lens.route import RouteDecision, RouteFailed, route
 from spend_lens.search import rebuild, search
+from spend_lens.web import web_search
 
 INDEX_STRATEGY = "section_prefix"  # best @1 in S3 (92%), context-complete chunks (decision 1)
 RETRY_NOTE = ("Your previous answer did not pass our automatic checks. Re-read the passages and answer again. "
@@ -52,6 +54,20 @@ class ResearchResult:
     input_tokens: int
     output_tokens: int
     request_id: str | None
+    # routing (S5): defaults let results saved before routing existed still load
+    needs_web: bool = False
+    route_reason: str | None = None
+    route_model: str | None = None
+    route_input_tokens: int = 0
+    route_output_tokens: int = 0
+    source_urls: dict[str, str] = field(default_factory=dict)  # web passage id -> URL
+
+
+def _route(question: str, client: Any, router: Any) -> RouteDecision:
+    try:
+        return router(question) if router else route(question, client=client)
+    except (RouteFailed, anthropic.APIError) as e:  # never guess "web": a personal question there is cell C
+        return RouteDecision(False, f"router failed ({type(e).__name__}): searched the documents", None, 0, 0)
 
 
 def _failures(checks: list[CheckResult]) -> int:
@@ -59,16 +75,25 @@ def _failures(checks: list[CheckResult]) -> int:
 
 
 def research(question: str, *, conn: sqlite3.Connection, client: Any = None, voyage: Any = None,
-             answerer: str | None = None, k: int = 5, cache: sqlite3.Connection | None = None) -> ResearchResult:
+             exa: Any = None, answerer: str | None = None, k: int = 5, cache: sqlite3.Connection | None = None,
+             recordings: sqlite3.Connection | None = None, router: Any = None) -> ResearchResult:
     """Raises AnswerFailed or anthropic.APIError if Claude's first reply is unusable.
 
     cache: the vector cache, so an eval run embeds each question once (and never hits Voyage's rate limit,
-    which would quietly turn it into a keyword-search eval).
+    which would quietly turn it into a keyword-search eval). recordings: replay saved web results (evals).
+    router: question -> RouteDecision; default asks Claude (route.py).
     """
-    found = search(conn, question, k, client=voyage, cache=cache)
+    decision = _route(question, client, router)
+    if decision.needs_web:
+        found = web_search(question, client=exa, recordings=recordings)
+    else:
+        found = search(conn, question, k, client=voyage, cache=cache)
+    routing = {"needs_web": decision.needs_web, "route_reason": decision.reason, "route_model": decision.model,
+               "route_input_tokens": decision.input_tokens, "route_output_tokens": decision.output_tokens,
+               "source_urls": {c.id: c.doc_id for c in found.chunks if c.id.startswith("web#")}}
     if not found.chunks:  # nothing to read: no point paying Claude
         return ResearchResult(question, False, None, [], [], False, [], found.method, found.fallback,
-                              None, None, PROMPT_VERSION, 0, 0, 0, None)
+                              None, None, PROMPT_VERSION, 0, 0, 0, None, **routing)
     answer_with = ANSWERERS[answerer or config.answerer()]
 
     def attempt(retry_note: str | None = None):
@@ -106,6 +131,7 @@ def research(question: str, *, conn: sqlite3.Connection, client: Any = None, voy
         input_tokens=input_tokens,
         output_tokens=output_tokens,
         request_id=reply.request_id,
+        **routing,
     )
 
 

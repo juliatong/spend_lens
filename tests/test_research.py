@@ -12,12 +12,18 @@ from spend_lens.answer import ANSWERERS, Answer, AnswerFailed, AnswerResult, Cit
 from spend_lens.chunking import Chunk
 from spend_lens.citations import run_citation_checks
 from spend_lens.research import RETRY_NOTE, build_index, research
+from spend_lens.route import RouteDecision
 
 DOC = "# Card\n\n## Cashback\n\nCapped at S$25 per month.\n\n## Fees\n\nAnnual fee of S$150.\n"
 CAP = "Capped at S$25 per month."
 GOOD = AnswerResult(found=True, answer="S$25 a month", citations=[Citation(source="card#0", quote=CAP)])
 INVENTED = AnswerResult(found=True, answer="S$25 a month", citations=[Citation(source="card#9", quote=CAP)])
 NOT_FOUND = AnswerResult(found=False, answer=None, citations=[])
+
+
+def docs_route(question):
+    """Tests not about routing pin it to the documents."""
+    return RouteDecision(False, "test: documents", None, 0, 0)
 
 
 @pytest.fixture
@@ -30,7 +36,8 @@ def conn(tmp_path):
 
 def ask(conn, parsed, voyage=None):
     claude = FakeClient(parsed=parsed)
-    return research("What's the cashback cap?", conn=conn, client=claude, voyage=voyage or FakeVoyage()), claude
+    return research("What's the cashback cap?", conn=conn, client=claude, voyage=voyage or FakeVoyage(),
+                      router=docs_route), claude
 
 
 # --- answer.py: the Claude adapter ---
@@ -43,7 +50,7 @@ def test_message_lists_passages_by_id_then_the_question():
 def test_structured_answer_maps_reply_and_provenance():
     reply = answer_structured("Cap?", [], client=FakeClient(parsed=GOOD))
     assert (reply.found, reply.answer, reply.citations) == (True, "S$25 a month", GOOD.citations)
-    assert (reply.answerer, reply.prompt_version, reply.request_id) == ("structured", "research-v1", "req_test")
+    assert (reply.answerer, reply.prompt_version, reply.request_id) == ("structured", "research-v2", "req_test")
 
 
 def test_refusal_is_answer_failed():
@@ -129,7 +136,7 @@ def test_failing_twice_is_withheld_as_not_found(conn):
 def test_retry_that_errors_keeps_the_first_reply_and_withholds(conn):
     claude = FakeClient(parsed=INVENTED, error=[None, anthropic.APIConnectionError(
         request=httpx2.Request("POST", "https://api.anthropic.com"))])
-    result = research("Cap?", conn=conn, client=claude, voyage=FakeVoyage())
+    result = research("Cap?", conn=conn, client=claude, voyage=FakeVoyage(), router=docs_route)
     assert (result.withheld, result.attempts) == (True, 2)
 
 

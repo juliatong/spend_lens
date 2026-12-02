@@ -46,6 +46,13 @@ def grade(label: dict, result, chunk_text: dict[str, str]) -> Grade:
     """result: a ResearchResult. chunk_text: chunk id -> text, from the index the run used."""
     if not label["answerable"]:
         return Grade("C" if result.found else "A1", None, None, True, True)
+    if label.get("needs_web"):  # live fact: no fixed quote. Right = sent to the web, cites a web page, numbers match
+        if not result.found:
+            return Grade("miss", None, None, False, False)
+        numbers_ok = label["answer"] is None or _numbers(label["answer"]) <= _numbers(result.answer or "")
+        web_cited = any(c.source.startswith("web#") for c in result.citations)
+        right = result.needs_web and web_cited and numbers_ok
+        return Grade("A1" if right else "A2", None, None, numbers_ok, True)
     quotes = label["answer_quotes"]
     given = [Chunk(i, "", "", chunk_text.get(i, "")) for i in result.passages]
     cited = [Chunk(c.source, "", "", chunk_text.get(c.source, "")) for c in result.citations]
