@@ -1,0 +1,16 @@
+{
+  "id": "0000",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 8; fictional companies; HELD-OUT: measure only, use once"
+  ],
+  "question": "What's the yearly charge for keeping the Harbour Bank card?",
+  "trap": "synonym",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "S$180",
+  "answer_quotes": [
+    "annual fee of S$180"
+  ],
+  "absent": []
+}

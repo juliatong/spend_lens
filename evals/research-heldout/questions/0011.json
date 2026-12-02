@@ -1,0 +1,17 @@
+{
+  "id": "0011",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 8; fictional companies; HELD-OUT: measure only, use once"
+  ],
+  "question": "Can I share my Lantern Books plan with my family?",
+  "trap": "unanswerable",
+  "answerable": false,
+  "needs_web": false,
+  "answer": null,
+  "answer_quotes": [],
+  "absent": [
+    "share",
+    "family"
+  ]
+}

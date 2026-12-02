@@ -1,0 +1,16 @@
+{
+  "id": "0006",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 8; fictional companies; HELD-OUT: measure only, use once"
+  ],
+  "question": "If my buds stop working, how long does the maker cover them?",
+  "trap": "synonym",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "6 months",
+  "answer_quotes": [
+    "BW-800 wireless earbuds: 6 months"
+  ],
+  "absent": []
+}

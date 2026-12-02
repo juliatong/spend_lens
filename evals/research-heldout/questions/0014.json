@@ -1,0 +1,15 @@
+{
+  "id": "0014",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 8; fictional companies; HELD-OUT: measure only, use once",
+    "REAL public fact, not synthetic: answered from the live web"
+  ],
+  "question": "What is the US Federal Reserve's current target range for the federal funds rate?",
+  "trap": "live_web",
+  "answerable": true,
+  "needs_web": true,
+  "answer": null,
+  "answer_quotes": [],
+  "absent": []
+}

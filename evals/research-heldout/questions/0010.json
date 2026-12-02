@@ -1,0 +1,16 @@
+{
+  "id": "0010",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 8; fictional companies; HELD-OUT: measure only, use once"
+  ],
+  "question": "Does my Harbour Bank card come with free airport transfers?",
+  "trap": "unanswerable",
+  "answerable": false,
+  "needs_web": false,
+  "answer": null,
+  "answer_quotes": [],
+  "absent": [
+    "transfers"
+  ]
+}

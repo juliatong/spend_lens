@@ -206,3 +206,11 @@ def test_grade_takes_a_human_accepted_alternative(conn):
     result, _ = ask(conn, only_if)
     assert grade(LABEL | {"answer": "Yes, S$25"}, result, TEXT).cell == "A2"
     assert grade(LABEL | {"answer": "Yes, S$25", "accept": ["Only if S$25"]}, result, TEXT).cell == "A1"
+
+
+def test_a_sum_of_two_equal_quoted_numbers_passes():
+    """6-month warranty + 6-month extension = 12: equal values from two quotes still add up."""
+    chunks = [Chunk("w#0", "w", "", "BW-800: 6 months. Extended by 6 months if you register.")]
+    quotes = [Citation(source="w#0", quote="BW-800: 6 months"), Citation(source="w#0", quote="Extended by 6 months")]
+    reply = Answer(True, "12 months", quotes, "structured", "m", "v", 0, 0, None)
+    assert [c.name for c in run_citation_checks(reply, chunks) if not c.passed] == []

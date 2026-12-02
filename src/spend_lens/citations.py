@@ -44,7 +44,8 @@ def numbers_are_quoted(answer: Answer, chunks: list[Chunk]) -> CheckResult:
     if not answer.found:
         return _skip("numbers_are_quoted", "not found")
     quoted = set().union(*(_numbers(c.quote) for c in answer.citations))
-    sums = {a + b for a in quoted for b in quoted if a != b}
+    each = [n for c in answer.citations for n in _numbers(c.quote)]  # one entry per quote it appears in
+    sums = {a + b for i, a in enumerate(each) for b in each[i + 1:]}  # two quoted numbers, equal values allowed
     missing = sorted(_numbers(answer.answer or "") - quoted - sums)
     return _result("numbers_are_quoted", [f"{n} is in the answer but in no cited quote" for n in missing])
 

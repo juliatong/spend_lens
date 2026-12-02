@@ -1,0 +1,16 @@
+{
+  "id": "0003",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 8; fictional companies; HELD-OUT: measure only, use once"
+  ],
+  "question": "If someone pinches something I paid for with the card, am I covered, and for how long?",
+  "trap": "synonym",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "Yes, for 60 days",
+  "answer_quotes": [
+    "protected against theft for 60 days"
+  ],
+  "absent": []
+}

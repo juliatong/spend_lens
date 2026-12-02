@@ -1,0 +1,16 @@
+{
+  "id": "0005",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 8; fictional companies; HELD-OUT: measure only, use once"
+  ],
+  "question": "My statement shows fee F-114. What is that charge?",
+  "trap": "exact_code",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "S$5 for a returned cheque",
+  "answer_quotes": [
+    "Fee F-114: S$5 for a returned cheque"
+  ],
+  "absent": []
+}

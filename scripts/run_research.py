@@ -16,6 +16,7 @@ import anthropic
 
 from spend_lens import config
 from spend_lens.answer import PROMPT_VERSION
+from spend_lens.embed import embed
 from spend_lens.research import build_index, load_result, research, save_result
 
 PRICES = {"claude-opus-5-5": (4, 20), "claude-sonnet-5-5": (2, 10), "claude-haiku-5-5": (0.10, 0.50)}  # $/MTok
@@ -30,6 +31,7 @@ if __name__ == "__main__":
         print(f"indexed {build_index(conn, folder / 'docs', cache=cache)} chunks into {config.db_path()}")
     client = anthropic.Anthropic()
     labels = [json.loads(p.read_text()) for p in sorted((folder / "questions").glob("*.json"))]
+    embed([lb["question"] for lb in labels], "query", cache=cache)  # one request up front, not one per question
     total = 0.0
     for label in labels:
         if load_result(conn, label["question"]):

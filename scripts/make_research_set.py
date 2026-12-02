@@ -1,7 +1,7 @@
 """Write the week 2 documents and draft question labels (question + answer sheet in one file).
 
     uv run python scripts/make_research_set.py                          # seed 7 -> evals/research (tuned set)
-    uv run python scripts/make_research_set.py 8 evals/research-heldout # another seed -> held-out: measure only
+    uv run python scripts/make_research_set.py 8 evals/research-heldout heldout  # new wordings: measure only
 
 Free: no Claude call. Never overwrites an existing file, so a reviewed label is safe.
 Delete a file to regenerate it; the seed makes it come back identical.
@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-from spend_lens.research_set import SEED, generate
+from spend_lens.research_set import SEED, generate, generate_heldout
 
 
 def _write(path: Path, text: str) -> None:
@@ -26,14 +26,16 @@ def _write(path: Path, text: str) -> None:
 if __name__ == "__main__":
     seed = int(sys.argv[1]) if len(sys.argv) > 1 else SEED
     out = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("evals/research")
-    docs, questions = generate(seed)
+    heldout = len(sys.argv) > 3 and sys.argv[3] == "heldout"
+    docs, questions = (generate_heldout if heldout else generate)(seed)
     for doc in docs:
         _write(out / "docs" / f"{doc.doc_id}.md", doc.markdown)
     for i, q in enumerate(questions):
         label = {
             "id": f"{i:04}",
             "reviewed": False,
-            "notes": [f"SYNTHETIC: src/spend_lens/research_set.py, seed {seed}; fictional companies", *q.notes],
+            "notes": [f"SYNTHETIC: src/spend_lens/research_set.py, seed {seed}; fictional companies"
+                      + ("; HELD-OUT: measure only, use once" if heldout else ""), *q.notes],
             "question": q.question,
             "trap": q.trap,
             "answerable": q.answerable,

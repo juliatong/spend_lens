@@ -1,0 +1,16 @@
+{
+  "id": "0009",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 8; fictional companies; HELD-OUT: measure only, use once"
+  ],
+  "question": "How much does Lantern Books charge per month?",
+  "trap": "plain",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "S$12.90 a month",
+  "answer_quotes": [
+    "Monthly plan: S$12.90 per month"
+  ],
+  "absent": []
+}

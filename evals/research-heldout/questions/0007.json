@@ -1,0 +1,17 @@
+{
+  "id": "0007",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 8; fictional companies; HELD-OUT: measure only, use once"
+  ],
+  "question": "If I sign up my BW-800 straight away, what's the full warranty length?",
+  "trap": "split",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "18 months, if registered within 14 days of purchase",
+  "answer_quotes": [
+    "BW-800 wireless earbuds: 6 months",
+    "extended by 12 months"
+  ],
+  "absent": []
+}

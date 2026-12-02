@@ -266,6 +266,51 @@ def _distractors() -> list[Doc]:
     ]
 
 
+HELDOUT_SEED = 8
+
+
+def _heldout_questions(f: dict) -> list[Question]:
+    """Held-out set: new wordings the system has never seen, on seed 8's facts. Measure only, use once."""
+    bw800 = f"BW-800 wireless earbuds: {f['bw800']} months"
+    q = Question
+    return [
+        q("What's the yearly charge for keeping the Harbour Bank card?", "synonym", f"S${f['fee']}",
+          [f"annual fee of S${f['fee']}"]),
+        q("Is there a monthly ceiling on what I can earn back from takeaway orders?", "lost_context",
+          f"S${f['cap']}", [f"Capped at S${f['cap']} per month."]),
+        q("How much has to go through my card in a month before cashback kicks in?", "number_lookalike",
+          f"S${f['min_spend']}", [f"minimum spend of S${f['min_spend']} per month"]),
+        q("If someone pinches something I paid for with the card, am I covered, and for how long?", "synonym",
+          f"Yes, for {f['theft_days']} days", [f"protected against theft for {f['theft_days']} days"]),
+        q("How many hours does a fully charged BW-740 last?", "exact_code",
+          f"Up to {f['battery_hours']['BW-740']} hours",
+          [f"The BW-740 plays for up to {f['battery_hours']['BW-740']} hours"]),
+        q("My statement shows fee F-114. What is that charge?", "exact_code",
+          f"S${f['fee_amounts']['F-114']} for {FEES['F-114']}",
+          [f"Fee F-114: S${f['fee_amounts']['F-114']} for {FEES['F-114']}"]),
+        q("If my buds stop working, how long does the maker cover them?", "synonym", f"{f['bw800']} months", [bw800]),
+        q("If I sign up my BW-800 straight away, what's the full warranty length?", "split",
+          f"{f['bw800'] + f['extension']} months, if registered within {f['register_days']} days of purchase",
+          [bw800, f"extended by {f['extension']} months"]),
+        q("Will my reading membership carry on by itself unless I stop it?", "synonym", "Yes",
+          ["renews automatically"]),
+        q("How much does Lantern Books charge per month?", "plain", f"S${f['monthly']} a month",
+          [f"Monthly plan: S${f['monthly']} per month"]),
+        q("Does my Harbour Bank card come with free airport transfers?", "unanswerable", None, absent=["transfers"]),
+        q("Can I share my Lantern Books plan with my family?", "unanswerable", None, absent=["share", "family"]),
+        q("How much does Brightwire charge to replace a lost charger?", "unanswerable", None, absent=["charger"]),
+        q("How many Malaysian ringgit does one Singapore dollar buy right now?", "live_web", None, needs_web=True,
+          notes=[REAL]),
+        q("What is the US Federal Reserve's current target range for the federal funds rate?", "live_web", None,
+          needs_web=True, notes=[REAL]),
+    ]
+
+
+def generate_heldout(seed: int = HELDOUT_SEED) -> tuple[list[Doc], list[Question]]:
+    facts = _facts(random.Random(seed))
+    return _docs(facts) + _distractors(), _heldout_questions(facts)
+
+
 def generate(seed: int = SEED) -> tuple[list[Doc], list[Question]]:
     facts = _facts(random.Random(seed))
     return _docs(facts) + _distractors(), _questions(facts)

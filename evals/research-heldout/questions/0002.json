@@ -1,0 +1,16 @@
+{
+  "id": "0002",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 8; fictional companies; HELD-OUT: measure only, use once"
+  ],
+  "question": "How much has to go through my card in a month before cashback kicks in?",
+  "trap": "number_lookalike",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "S$200",
+  "answer_quotes": [
+    "minimum spend of S$200 per month"
+  ],
+  "absent": []
+}
