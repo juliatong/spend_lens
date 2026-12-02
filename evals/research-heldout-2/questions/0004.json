@@ -1,0 +1,17 @@
+{
+  "id": "0004",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 9; fictional companies; HELD-OUT: measure only, use once"
+  ],
+  "question": "What is the warranty on Brightwire speakers?",
+  "trap": "unanswerable",
+  "answerable": false,
+  "needs_web": false,
+  "answer": null,
+  "answer_quotes": [],
+  "absent": [
+    "speakers",
+    "speaker"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "0001",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 9; fictional companies; HELD-OUT: measure only, use once"
+  ],
+  "question": "What does the F-117 line on my bank statement mean?",
+  "trap": "exact_code",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "S$15 for closing an account within 6 months",
+  "answer_quotes": [
+    "Fee F-117: S$15 for closing an account within 6 months"
+  ],
+  "absent": []
+}

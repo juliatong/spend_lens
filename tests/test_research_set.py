@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from spend_lens.research_set import _distractors, generate, generate_heldout, words
+from spend_lens.research_set import _distractors, generate, generate_heldout, generate_heldout2, words
 
-SETS = {"tuned": generate(7), "heldout": generate_heldout(8)}
+SETS = {"tuned": generate(7), "heldout": generate_heldout(8), "heldout-2": generate_heldout2(9)}
 DOCS, QUESTIONS = SETS["tuned"]
 STOP = {"what", "does", "with", "your", "this", "that", "from", "each", "have", "much", "long", "many"}
 CASES = [(name, docs, q) for name, (docs, questions) in SETS.items() for q in questions]
@@ -51,6 +51,15 @@ def test_heldout_set_counts_and_new_wordings():
     assert len([q for q in questions if q.needs_web]) == 2
     tuned = {q.question.casefold() for q in QUESTIONS}
     assert not [q.question for q in questions if q.question.casefold() in tuned]
+
+
+def test_heldout2_counts_and_new_wordings():
+    questions = SETS["heldout-2"][1]
+    assert len([q for q in questions if q.answerable and not q.needs_web]) == 3
+    assert len([q for q in questions if q.trap == "unanswerable"]) == 2
+    assert len([q for q in questions if q.needs_web]) == 5
+    seen = {q.question.casefold() for name in ("tuned", "heldout") for q in SETS[name][1]}
+    assert not [q.question for q in questions if q.question.casefold() in seen]
 
 
 @pytest.mark.parametrize("docs,q", cases(answerable=True))
@@ -104,7 +113,8 @@ def test_distractors_share_words_with_the_questions(doc):
     assert len(asked & words(doc.markdown)) >= 3
 
 
-FOLDERS = {"evals/research": lambda: generate(7), "evals/research-heldout": lambda: generate_heldout(8)}
+FOLDERS = {"evals/research": lambda: generate(7), "evals/research-heldout": lambda: generate_heldout(8),
+           "evals/research-heldout-2": lambda: generate_heldout2(9)}
 
 
 @pytest.mark.parametrize("folder", FOLDERS)

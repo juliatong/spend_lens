@@ -1,0 +1,15 @@
+{
+  "id": "0005",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 9; fictional companies; HELD-OUT: measure only, use once",
+    "REAL public fact, not synthetic: answered from the live web"
+  ],
+  "question": "How many Japanese yen does one US dollar buy today?",
+  "trap": "live_web",
+  "answerable": true,
+  "needs_web": true,
+  "answer": null,
+  "answer_quotes": [],
+  "absent": []
+}

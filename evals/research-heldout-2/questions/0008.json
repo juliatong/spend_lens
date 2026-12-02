@@ -1,0 +1,15 @@
+{
+  "id": "0008",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 9; fictional companies; HELD-OUT: measure only, use once",
+    "REAL public fact, not synthetic: answered from the live web"
+  ],
+  "question": "What interest rate are Singapore Savings Bonds paying this month?",
+  "trap": "live_web",
+  "answerable": true,
+  "needs_web": true,
+  "answer": null,
+  "answer_quotes": [],
+  "absent": []
+}

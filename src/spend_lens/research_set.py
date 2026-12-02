@@ -311,6 +311,40 @@ def generate_heldout(seed: int = HELDOUT_SEED) -> tuple[list[Doc], list[Question
     return _docs(facts) + _distractors(), _heldout_questions(facts)
 
 
+HELDOUT2_SEED = 9
+
+
+def _heldout2_questions(f: dict) -> list[Question]:
+    """Second held-out set, after prompt v3 (numbers and dates as quoted): mostly live web. Measure only, use once."""
+    q = Question
+    return [
+        q("What does it cost me each year to hold the Harbour Bank card after year one?", "synonym",
+          f"S${f['fee']}", [f"annual fee of S${f['fee']}"]),
+        q("What does the F-117 line on my bank statement mean?", "exact_code",
+          f"S${f['fee_amounts']['F-117']} for {FEES['F-117']}",
+          [f"Fee F-117: S${f['fee_amounts']['F-117']} for {FEES['F-117']}"]),
+        q("What's the yearly limit on purchase protection payouts?", "lost_context", f"S${f['limit']}",
+          [f"Up to S${f['limit']} per year."]),
+        q("Does my Harbour Bank card waive the fee for overseas ATM withdrawals?", "unanswerable", None,
+          absent=["atm", "withdrawals"]),
+        q("What is the warranty on Brightwire speakers?", "unanswerable", None, absent=["speakers", "speaker"]),
+        q("How many Japanese yen does one US dollar buy today?", "live_web", None, needs_web=True, notes=[REAL]),
+        q("What is the current price of Brent crude oil per barrel in US dollars?", "live_web", None,
+          needs_web=True, notes=[REAL]),
+        q("What is Singapore's latest core inflation rate published by MAS?", "live_web", None, needs_web=True,
+          notes=[REAL]),
+        q("What interest rate are Singapore Savings Bonds paying this month?", "live_web", None, needs_web=True,
+          notes=[REAL]),
+        q("How many Thai baht is one Singapore dollar worth right now?", "live_web", None, needs_web=True,
+          notes=[REAL]),
+    ]
+
+
+def generate_heldout2(seed: int = HELDOUT2_SEED) -> tuple[list[Doc], list[Question]]:
+    facts = _facts(random.Random(seed))
+    return _docs(facts) + _distractors(), _heldout2_questions(facts)
+
+
 def generate(seed: int = SEED) -> tuple[list[Doc], list[Question]]:
     facts = _facts(random.Random(seed))
     return _docs(facts) + _distractors(), _questions(facts)

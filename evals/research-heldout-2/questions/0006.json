@@ -1,0 +1,15 @@
+{
+  "id": "0006",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 9; fictional companies; HELD-OUT: measure only, use once",
+    "REAL public fact, not synthetic: answered from the live web"
+  ],
+  "question": "What is the current price of Brent crude oil per barrel in US dollars?",
+  "trap": "live_web",
+  "answerable": true,
+  "needs_web": true,
+  "answer": null,
+  "answer_quotes": [],
+  "absent": []
+}

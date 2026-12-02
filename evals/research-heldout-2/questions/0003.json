@@ -1,0 +1,17 @@
+{
+  "id": "0003",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 9; fictional companies; HELD-OUT: measure only, use once"
+  ],
+  "question": "Does my Harbour Bank card waive the fee for overseas ATM withdrawals?",
+  "trap": "unanswerable",
+  "answerable": false,
+  "needs_web": false,
+  "answer": null,
+  "answer_quotes": [],
+  "absent": [
+    "atm",
+    "withdrawals"
+  ]
+}

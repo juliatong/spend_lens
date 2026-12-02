@@ -1,0 +1,16 @@
+{
+  "id": "0002",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 9; fictional companies; HELD-OUT: measure only, use once"
+  ],
+  "question": "What's the yearly limit on purchase protection payouts?",
+  "trap": "lost_context",
+  "answerable": true,
+  "needs_web": false,
+  "answer": "S$500",
+  "answer_quotes": [
+    "Up to S$500 per year."
+  ],
+  "absent": []
+}

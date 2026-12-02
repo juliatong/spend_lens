@@ -1,0 +1,15 @@
+{
+  "id": "0007",
+  "reviewed": true,
+  "notes": [
+    "SYNTHETIC: src/spend_lens/research_set.py, seed 9; fictional companies; HELD-OUT: measure only, use once",
+    "REAL public fact, not synthetic: answered from the live web"
+  ],
+  "question": "What is Singapore's latest core inflation rate published by MAS?",
+  "trap": "live_web",
+  "answerable": true,
+  "needs_web": true,
+  "answer": null,
+  "answer_quotes": [],
+  "absent": []
+}
