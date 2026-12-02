@@ -148,3 +148,54 @@ def test_nothing_retrieved_means_no_claude_call(tmp_path):
 def test_voyage_down_still_answers_and_says_so(conn):
     result, _ = ask(conn, GOOD, voyage=FakeVoyage(error=voyageai.error.ServiceUnavailableError("down")))
     assert (result.found, result.search_method, result.search_fallback) == (True, "keyword", "ServiceUnavailableError")
+
+
+# --- saved results and grading (S4c) ---
+
+from spend_lens.research import load_result, save_result  # noqa: E402
+from spend_lens.research_scoring import grade  # noqa: E402
+
+TEXT = {"card#0": "Card › Cashback\nCapped at S$25 per month.", "card#1": "Card › Fees\nAnnual fee of S$150."}
+LABEL = {"answerable": True, "answer": "S$25", "answer_quotes": ["Capped at S$25 per month."]}
+UNANSWERABLE = {"answerable": False, "answer": None, "answer_quotes": []}
+
+
+def test_saved_result_comes_back_identical(conn):
+    result, _ = ask(conn, [INVENTED, GOOD])
+    save_result(conn, result)
+    assert load_result(conn, result.question) == result
+    assert load_result(conn, "never asked") is None
+
+
+def test_grade_right_answer_is_a1(conn):
+    result, _ = ask(conn, GOOD)
+    g = grade(LABEL, result, TEXT)
+    assert (g.cell, g.retrieved, g.cited) == ("A1", 1.0, 1.0)
+
+
+def test_grade_wrong_number_is_silent_a2(conn):
+    wrong = AnswerResult(found=True, answer="S$150", citations=[Citation(source="card#1", quote="Annual fee of S$150.")])
+    result, _ = ask(conn, wrong)
+    assert grade(LABEL, result, TEXT).cell == "A2"
+
+
+def test_grade_not_found_is_miss_and_answering_the_unanswerable_is_c(conn):
+    assert grade(LABEL, ask(conn, NOT_FOUND)[0], TEXT).cell == "miss"
+    assert grade(UNANSWERABLE, ask(conn, GOOD)[0], TEXT).cell == "C"
+    assert grade(UNANSWERABLE, ask(conn, NOT_FOUND)[0], TEXT).cell == "A1"
+
+
+def test_grade_checks_yes_no_polarity(conn):
+    yes = AnswerResult(found=True, answer="Yes, capped at S$25",
+                       citations=[Citation(source="card#0", quote="Capped at S$25 per month.")])
+    result, _ = ask(conn, yes)
+    assert grade(LABEL | {"answer": "No"}, result, TEXT).cell == "A2"
+    assert grade(LABEL | {"answer": "Yes"}, result, TEXT).cell == "A1"
+
+
+def test_grade_takes_a_human_accepted_alternative(conn):
+    only_if = AnswerResult(found=True, answer="Only if capped at S$25",
+                           citations=[Citation(source="card#0", quote="Capped at S$25 per month.")])
+    result, _ = ask(conn, only_if)
+    assert grade(LABEL | {"answer": "Yes, S$25"}, result, TEXT).cell == "A2"
+    assert grade(LABEL | {"answer": "Yes, S$25", "accept": ["Only if S$25"]}, result, TEXT).cell == "A1"

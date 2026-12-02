@@ -4,8 +4,9 @@ Same shape as /ingest: Claude reads, code checks. An answer that fails its check
 the caller gets "not found", never an unverified answer (decision 2). Withholding is recorded, not silent.
 """
 
+import json
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -58,9 +59,13 @@ def _failures(checks: list[CheckResult]) -> int:
 
 
 def research(question: str, *, conn: sqlite3.Connection, client: Any = None, voyage: Any = None,
-             answerer: str | None = None, k: int = 5) -> ResearchResult:
-    """Raises AnswerFailed or anthropic.APIError if Claude's first reply is unusable."""
-    found = search(conn, question, k, client=voyage)
+             answerer: str | None = None, k: int = 5, cache: sqlite3.Connection | None = None) -> ResearchResult:
+    """Raises AnswerFailed or anthropic.APIError if Claude's first reply is unusable.
+
+    cache: the vector cache, so an eval run embeds each question once (and never hits Voyage's rate limit,
+    which would quietly turn it into a keyword-search eval).
+    """
+    found = search(conn, question, k, client=voyage, cache=cache)
     if not found.chunks:  # nothing to read: no point paying Claude
         return ResearchResult(question, False, None, [], [], False, [], found.method, found.fallback,
                               None, None, PROMPT_VERSION, 0, 0, 0, None)
@@ -102,3 +107,34 @@ def research(question: str, *, conn: sqlite3.Connection, client: Any = None, voy
         output_tokens=output_tokens,
         request_id=reply.request_id,
     )
+
+
+# --- saved results: score again any time without paying Claude again (week 1's rule) ---
+
+ANSWERS_TABLE = """
+CREATE TABLE IF NOT EXISTS answers (
+    question       TEXT NOT NULL,
+    prompt_version TEXT NOT NULL,
+    result         TEXT NOT NULL,  -- ResearchResult as JSON
+    PRIMARY KEY (question, prompt_version)
+);
+"""
+
+
+def save_result(conn: sqlite3.Connection, result: ResearchResult) -> None:
+    data = asdict(result) | {"citations": [c.model_dump() for c in result.citations]}
+    conn.execute(ANSWERS_TABLE)
+    with conn:
+        conn.execute("INSERT OR REPLACE INTO answers (question, prompt_version, result) VALUES (?, ?, ?)",
+                     (result.question, result.prompt_version, json.dumps(data)))
+
+
+def load_result(conn: sqlite3.Connection, question: str, prompt_version: str = PROMPT_VERSION) -> ResearchResult | None:
+    conn.execute(ANSWERS_TABLE)
+    row = conn.execute("SELECT result FROM answers WHERE question = ? AND prompt_version = ?",
+                       (question, prompt_version)).fetchone()
+    if row is None:
+        return None
+    data = json.loads(row[0])
+    return ResearchResult(**data | {"citations": [Citation(**c) for c in data["citations"]],
+                                    "checks": [CheckResult(**c) for c in data["checks"]]})
