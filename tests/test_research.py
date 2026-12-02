@@ -50,7 +50,7 @@ def test_message_lists_passages_by_id_then_the_question():
 def test_structured_answer_maps_reply_and_provenance():
     reply = answer_structured("Cap?", [], client=FakeClient(parsed=GOOD))
     assert (reply.found, reply.answer, reply.citations) == (True, "S$25 a month", GOOD.citations)
-    assert (reply.answerer, reply.prompt_version, reply.request_id) == ("structured", "research-v2", "req_test")
+    assert (reply.answerer, reply.prompt_version, reply.request_id) == ("structured", "research-v3", "req_test")
 
 
 def test_refusal_is_answer_failed():
@@ -214,3 +214,34 @@ def test_a_sum_of_two_equal_quoted_numbers_passes():
     quotes = [Citation(source="w#0", quote="BW-800: 6 months"), Citation(source="w#0", quote="Extended by 6 months")]
     reply = Answer(True, "12 months", quotes, "structured", "m", "v", 0, 0, None)
     assert [c.name for c in run_citation_checks(reply, chunks) if not c.passed] == []
+
+
+FX = [Chunk("web#1", "https://x", "", "1.00 SGD = 3.2183 MYR. Gold 3,624.09 USD.")]
+
+
+@pytest.mark.parametrize("answer,ok", [
+    ("About 3.22 ringgit", True),      # a rate (4 decimals) rounded to 2. (Not to 3: parse_money reads "3.218"
+                                       # as 3218, a thousands dot, as on Indonesian receipts.)
+    ("About 3.2 ringgit", False),      # 1 decimal hides too much
+    ("About 3.23 ringgit", False),     # not a rounding of anything quoted
+    ("About 3.21 ringgit", False),     # rounds the wrong way
+    ("Gold is about 3,624 dollars", False),  # money (2 decimals) must be quoted exactly
+])
+def test_a_rounded_quoted_number_passes(answer, ok):
+    reply = Answer(True, answer, [Citation(source="web#1", quote="1.00 SGD = 3.2183 MYR. Gold 3,624.09 USD.")],
+                   "structured", "m", "v", 0, 0, None)
+    failed = [c.name for c in run_citation_checks(reply, FX) if not c.passed]
+    assert (failed == []) is ok, failed
+
+
+def test_rounding_never_goes_from_a_whole_number_to_another():
+    chunks = [Chunk("c#0", "c", "", "Capped at S$25 per month.")]
+    reply = Answer(True, "S$30", [Citation(source="c#0", quote="Capped at S$25")], "structured", "m", "v", 0, 0, None)
+    assert [c.name for c in run_citation_checks(reply, chunks) if not c.passed] == ["numbers_are_quoted"]
+
+
+def test_a_fee_is_never_rounded():
+    chunks = [Chunk("c#0", "c", "", "A 3.25% foreign transaction fee applies.")]
+    reply = Answer(True, "About 3%", [Citation(source="c#0", quote="A 3.25% foreign transaction fee")],
+                   "structured", "m", "v", 0, 0, None)
+    assert [c.name for c in run_citation_checks(reply, chunks) if not c.passed] == ["numbers_are_quoted"]

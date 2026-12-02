@@ -15,7 +15,7 @@ from spend_lens.chunking import Chunk
 from spend_lens.extract import DEFAULT_MODEL, FALLBACK_BETA, FALLBACK_MODELS
 from spend_lens.schema import Strict
 
-PROMPT_VERSION = "research-v2"  # v2: passages may be public web pages (routing, S5)
+PROMPT_VERSION = "research-v3"  # v2: passages may be public web pages (routing, S5); v3: numbers and dates as quoted
 
 SYSTEM = """\
 You answer one question using only the passages given: the user's own documents (card terms, warranties,
@@ -30,7 +30,8 @@ Rules:
 - If they do answer it: found=true, a short answer, and citations for every fact in it.
 - citation.source: the passage id, exactly as written in its id attribute.
 - citation.quote: the words that support the fact, copied exactly from that passage, character for character.
-- Every number in your answer must appear in a quote you cite.
+- Every number in your answer must appear in a quote you cite. Copy numbers as they are written there:
+  don't round, convert or invert them. If you give a date, it must be in a quote too.
 """
 
 
