@@ -61,6 +61,7 @@ class ResearchResult:
     route_input_tokens: int = 0
     route_output_tokens: int = 0
     source_urls: dict[str, str] = field(default_factory=dict)  # web passage id -> URL
+    router_version: str | None = None
 
 
 def _route(question: str, client: Any, router: Any) -> RouteDecision:
@@ -90,7 +91,8 @@ def research(question: str, *, conn: sqlite3.Connection, client: Any = None, voy
         found = search(conn, question, k, client=voyage, cache=cache)
     routing = {"needs_web": decision.needs_web, "route_reason": decision.reason, "route_model": decision.model,
                "route_input_tokens": decision.input_tokens, "route_output_tokens": decision.output_tokens,
-               "source_urls": {c.id: c.doc_id for c in found.chunks if c.id.startswith("web#")}}
+               "source_urls": {c.id: c.doc_id for c in found.chunks if c.id.startswith("web#")},
+               "router_version": decision.version}
     if not found.chunks:  # nothing to read: no point paying Claude
         return ResearchResult(question, False, None, [], [], False, [], found.method, found.fallback,
                               None, None, PROMPT_VERSION, 0, 0, 0, None, **routing)

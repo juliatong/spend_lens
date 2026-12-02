@@ -50,7 +50,7 @@ def test_message_lists_passages_by_id_then_the_question():
 def test_structured_answer_maps_reply_and_provenance():
     reply = answer_structured("Cap?", [], client=FakeClient(parsed=GOOD))
     assert (reply.found, reply.answer, reply.citations) == (True, "S$25 a month", GOOD.citations)
-    assert (reply.answerer, reply.prompt_version, reply.request_id) == ("structured", "research-v3", "req_test")
+    assert (reply.answerer, reply.prompt_version, reply.request_id) == ("structured", "research-v4", "req_test")
 
 
 def test_refusal_is_answer_failed():

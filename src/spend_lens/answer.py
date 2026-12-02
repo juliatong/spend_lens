@@ -15,7 +15,7 @@ from spend_lens.chunking import Chunk
 from spend_lens.extract import DEFAULT_MODEL, FALLBACK_BETA, FALLBACK_MODELS
 from spend_lens.schema import Strict
 
-PROMPT_VERSION = "research-v3"  # v2: passages may be public web pages (routing, S5); v3: numbers and dates as quoted
+PROMPT_VERSION = "research-v4"  # v2: web pages (S5); v3: numbers and dates as quoted; v4: totals of quoted numbers
 
 SYSTEM = """\
 You answer one question using only the passages given: the user's own documents (card terms, warranties,
@@ -32,6 +32,7 @@ Rules:
 - citation.quote: the words that support the fact, copied exactly from that passage, character for character.
 - Every number in your answer must appear in a quote you cite. Copy numbers as they are written there:
   don't round, convert or invert them. If you give a date, it must be in a quote too.
+  Adding quoted numbers is fine: when the question asks for a total, give it (24 months + 6 months = 30 months).
 """
 
 

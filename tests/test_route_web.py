@@ -26,7 +26,7 @@ def test_router_reads_the_decision_and_uses_the_small_model():
     fake = FakeClient(parsed=Route(needs_web=True, reason="a public tax rate"))
     decision = route("What is Singapore's GST rate?", client=fake)
     assert (decision.needs_web, decision.reason) == (True, "a public tax rate")
-    assert fake.sent["model"] == "claude-haiku-5-5"
+    assert (fake.sent["model"], decision.version) == ("claude-haiku-5-5", "router-v2")
     assert fake.sent["messages"][0]["content"] == "<question>What is Singapore's GST rate?</question>"
 
 
